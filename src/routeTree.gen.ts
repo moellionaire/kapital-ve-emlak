@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DasinmazEmlakRouteImport } from './routes/dasinmaz-emlak'
+import { Route as InvestisiyaRouteImport } from './routes/investisiya'
+import { Route as IpotekaRouteImport } from './routes/ipoteka'
+import { Route as MenbelerRouteImport } from './routes/menbeler'
+import { Route as SirketRouteImport } from './routes/sirket'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DasinmazEmlakRoute = DasinmazEmlakRouteImport.update({
+  id: '/dasinmaz-emlak',
+  path: '/dasinmaz-emlak',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvestisiyaRoute = InvestisiyaRouteImport.update({
+  id: '/investisiya',
+  path: '/investisiya',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IpotekaRoute = IpotekaRouteImport.update({
+  id: '/ipoteka',
+  path: '/ipoteka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenbelerRoute = MenbelerRouteImport.update({
+  id: '/menbeler',
+  path: '/menbeler',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SirketRoute = SirketRouteImport.update({
+  id: '/sirket',
+  path: '/sirket',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dasinmaz-emlak': typeof DasinmazEmlakRoute
+  '/investisiya': typeof InvestisiyaRoute
+  '/ipoteka': typeof IpotekaRoute
+  '/menbeler': typeof MenbelerRoute
+  '/sirket': typeof SirketRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dasinmaz-emlak': typeof DasinmazEmlakRoute
+  '/investisiya': typeof InvestisiyaRoute
+  '/ipoteka': typeof IpotekaRoute
+  '/menbeler': typeof MenbelerRoute
+  '/sirket': typeof SirketRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dasinmaz-emlak': typeof DasinmazEmlakRoute
+  '/investisiya': typeof InvestisiyaRoute
+  '/ipoteka': typeof IpotekaRoute
+  '/menbeler': typeof MenbelerRoute
+  '/sirket': typeof SirketRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/dasinmaz-emlak'
+    | '/investisiya'
+    | '/ipoteka'
+    | '/menbeler'
+    | '/sirket'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/dasinmaz-emlak'
+    | '/investisiya'
+    | '/ipoteka'
+    | '/menbeler'
+    | '/sirket'
+  id:
+    | '__root__'
+    | '/'
+    | '/dasinmaz-emlak'
+    | '/investisiya'
+    | '/ipoteka'
+    | '/menbeler'
+    | '/sirket'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DasinmazEmlakRoute: typeof DasinmazEmlakRoute
+  InvestisiyaRoute: typeof InvestisiyaRoute
+  IpotekaRoute: typeof IpotekaRoute
+  MenbelerRoute: typeof MenbelerRoute
+  SirketRoute: typeof SirketRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dasinmaz-emlak': {
+      id: '/dasinmaz-emlak'
+      path: '/dasinmaz-emlak'
+      fullPath: '/dasinmaz-emlak'
+      preLoaderRoute: typeof DasinmazEmlakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/investisiya': {
+      id: '/investisiya'
+      path: '/investisiya'
+      fullPath: '/investisiya'
+      preLoaderRoute: typeof InvestisiyaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ipoteka': {
+      id: '/ipoteka'
+      path: '/ipoteka'
+      fullPath: '/ipoteka'
+      preLoaderRoute: typeof IpotekaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menbeler': {
+      id: '/menbeler'
+      path: '/menbeler'
+      fullPath: '/menbeler'
+      preLoaderRoute: typeof MenbelerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sirket': {
+      id: '/sirket'
+      path: '/sirket'
+      fullPath: '/sirket'
+      preLoaderRoute: typeof SirketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DasinmazEmlakRoute: DasinmazEmlakRoute,
+  InvestisiyaRoute: InvestisiyaRoute,
+  IpotekaRoute: IpotekaRoute,
+  MenbelerRoute: MenbelerRoute,
+  SirketRoute: SirketRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

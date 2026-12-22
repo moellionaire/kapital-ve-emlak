@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All page copy lives as typed data in `src/content/*.ts` (Topic → Section → Block) and is rendered by `src/components/site/Blocks.tsx`; the search index is built from the same data. Why: one source for pages and search.
+- Calculator maths lives in `src/lib/finance.ts` as pure functions with tests in `src/test/`; components only hold inputs. Why: rules stay testable.
+- Format numbers with `src/lib/format.ts`, never `Intl`/`toLocaleString`. Why: identical server and browser output.

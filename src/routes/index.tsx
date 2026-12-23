@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Calculator, Building2, ChartNoAxesCombined, House, ShieldCheck } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
-import { TOPICS } from "@/content";
 
 const TITLE = "Kapital və Əmlak — ağıllı əmlak və kapital qərarları";
 const DESCRIPTION = "İpoteka, daşınmaz əmlak, investisiya və biznes qərarlarını anlamaq və hesablamaq üçün interaktiv platforma.";

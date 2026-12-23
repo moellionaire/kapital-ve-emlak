@@ -1,5 +1,6 @@
 # Roadmap
 
 - [x] Dörd bölməli sayt: məzmun, kalkulyatorlar, axtarış, mənbələr (brauzerdə yoxlanıb)
-- [ ] 3D Studio (/studio) – başlanmayıb; istifadəçi 23 dekabrda əhatəni yalnız dörd bölmə kimi təsdiqlədi, onun cavabını gözləyir. three, @react-three/fiber 9 və drei 10 quraşdırılıb.
-  MVP planı: otaq qurucusu (ölçülər, divar/döşəmə/tavan, qapı/pəncərə), mebel və işıq kitabxanası, move/rotate/scale + snap, undo/redo, PBR material redaktoru, günəş vaxtı və kölgə, kamera presetləri, keyframe kamera animasiyası, local saxlama, JSON/GLB/PNG export, nümunə layihələr, kömək və qısayollar, naviqasiyaya inteqrasiya.
+- [ ] 3D Studio (/studio) – 23 dekabrda başlandı, kreditlər bitdiyi üçün 1-ci mərhələdə dayandı.
+  Hazır: src/studio/types.ts (səhnə modeli), src/studio/catalog.ts (35 obyekt), zustand quraşdırılıb.
+  Qalan, sıra ilə: model.ts (divar kəsikləri, sahə, günəş, animasiya nümunələnməsi, nümunə layihələr, CSV) + testlər; store.ts (undo/redo, local saxlama); scene/ (Canvas, otaq/fasad/həyət/kommersiya, obyektlər, material teksturaları, TransformControls, kamera presetləri, gəzinti, animasiya); ui/ (sol kitabxana, sağ inspector, timeline, layihə və export menyuları, kömək); /studio route (ssr: false), menyu keçidi, footer-in gizlədilməsi; brauzer yoxlaması; dərc.

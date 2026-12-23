@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../components/site/SiteChrome";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { LanguageProvider } from "../lib/i18n";
 
 function NotFoundComponent() {
   return (
@@ -154,6 +155,7 @@ function RootComponent() {
   }, [pathname]);
 
   return (
+    <LanguageProvider>
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <div key={pathname} className="page-transition"><Outlet /></div> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
@@ -164,5 +166,6 @@ function RootComponent() {
         <SiteFooter />
       </div>
     </QueryClientProvider>
+    </LanguageProvider>
   );
 }

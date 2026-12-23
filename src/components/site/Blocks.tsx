@@ -96,8 +96,8 @@ export function BlockView({ block, id }: { block: Block; id: string }) {
     }
     case "table":
       return (
-        <figure>
-          <div className="overflow-x-auto rounded-md border border-border bg-card">
+        <figure className="min-w-0 max-w-full">
+          <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-md border border-border bg-card [overscroll-behavior-x:contain] [-webkit-overflow-scrolling:touch]">
             <table className="w-full min-w-[36rem] border-collapse text-left text-[0.93rem]">
               <thead>
                 <tr className="bg-primary text-primary-foreground">

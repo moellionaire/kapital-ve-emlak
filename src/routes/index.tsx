@@ -1,166 +1,89 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Calculator, CalendarCheck, Search, ShieldAlert } from "lucide-react";
+import { ArrowRight, Calculator, Building2, ChartNoAxesCombined, House, ShieldCheck } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 import { TOPICS } from "@/content";
 
-const TITLE = "Kapital və Əmlak – ipoteka, daşınmaz əmlak, investisiya və şirkət";
-const DESCRIPTION =
-  "İpoteka, daşınmaz əmlak, investisiya və şirkət modeli haqqında Azərbaycan dilində izahlı bələdçi: işləyən kalkulyatorlar, müqayisə cədvəlləri və yoxlama siyahıları.";
+const TITLE = "Kapital və Əmlak — ağıllı əmlak və kapital qərarları";
+const DESCRIPTION = "İpoteka, daşınmaz əmlak, investisiya və biznes qərarlarını anlamaq və hesablamaq üçün interaktiv platforma.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => ({ meta: [
+    { title: TITLE }, { name: "description", content: DESCRIPTION },
+    { property: "og:title", content: TITLE }, { property: "og:description", content: DESCRIPTION },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: Index,
 });
 
-const TOOLS = [
-  { to: "/ipoteka", hash: "kalkulyator", title: "İpoteka kalkulyatoru", text: "Aylıq ödəniş, ümumi faiz, geri ödəniş və ilkin xərclər." },
-  { to: "/ipoteka", hash: "muqayise", title: "Bank təkliflərinin müqayisəsi", text: "İki təklifin faiz, komissiya və sığorta ilə ümumi xərci." },
-  { to: "/dasinmaz-emlak", hash: "kalkulyator", title: "Kirayə gəlirliliyi", text: "Xalis gəlir, net yield, cash-on-cash və 1,2x nisbəti." },
-  { to: "/investisiya", hash: "layihe-tehlili", title: "NPV, IRR və ssenarilər", text: "Layihənin pessimist, baza və optimist nəticəsi." },
-] as const;
-
-const PRINCIPLES = [
-  { Icon: CalendarCheck, title: "Rəqəmlər tarixlə yoxlanır", text: "Faiz, limit və vergi dərəcələri dəyişir. Onları fakt kimi vermirik – rəsmi mənbəyə yönləndiririk." },
-  { Icon: Calculator, title: "Hər hesablama nümunədir", text: "Kalkulyatorlar sizin rəqəmlərinizlə işləyir və nəticəni dərhal göstərir." },
-  { Icon: ShieldAlert, title: "Tövsiyə və vəd yoxdur", text: "Fərdi investisiya tövsiyəsi və zəmanətli gəlir vədi vermirik." },
-] as const;
+const featureIcons = [House, Building2, ChartNoAxesCombined, ShieldCheck];
+const features = [
+  { eyebrow: "01 / İPOTEKA", title: "Evin dəyərini yox, qərarın tam xərcini görün.", copy: "Aylıq ödənişdən əlavə komissiya, sığorta və ümumi geri ödənişi də hesablayın.", cta: "İpotekanı araşdır", to: "/ipoteka", image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "02 / DAŞINMAZ ƏMLAK", title: "Yaxşı əmlak rəqəmlərlə başlayır.", copy: "Lokasiya, alış qiyməti, təmir və kirayə gəlirini bir investisiya kimi qiymətləndirin.", cta: "Əmlaka bax", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "03 / İNVESTİSİYA", title: "Kapitalınızı düşünülmüş şəkildə yönəldin.", copy: "Risk, gəlirlilik, NPV və IRR göstəricilərini sadə dildə anlayın.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "04 / ŞİRKƏT", title: "Bir ideyanı dayanıqlı biznes modelinə çevirin.", copy: "Daşınmaz əmlak, idarəçilik və xidmətləri vahid sistemdə planlaşdırın.", cta: "Biznes modelini öyrən", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+];
 
 function Index() {
-  return (
-    <>
-      <section className="relative isolate overflow-hidden bg-navy-deep text-primary-foreground">
-        <img
-          src={hero.url}
-          alt="Axşam çağı Bakı şəhərinin və Xəzər sahilinin görünüşü"
-          width={1792}
-          height={1008}
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 size-full object-cover"
-        />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-navy-deep via-navy-deep/75 to-navy-deep/35" />
-        <div className="mx-auto flex min-h-[78svh] max-w-6xl flex-col justify-end px-4 pb-12 pt-28 sm:px-6 sm:pb-16">
-          <p className="kicker animate-rise text-olive-bright">İpoteka · Daşınmaz əmlak · İnvestisiya · Şirkət</p>
-          <h1 className="animate-rise mt-4 max-w-4xl text-[2.6rem] font-semibold sm:text-6xl lg:text-7xl">
-            Kapital və əmlak qərarları üçün aydın bələdçi
-          </h1>
-          <p className="animate-rise mt-5 max-w-2xl text-lg leading-relaxed text-primary-foreground/85 sm:text-xl">
-            İpotekanın real xərcindən kirayə gəlirliliyinə, investisiya göstəricilərindən şirkət quruluşuna qədər – izahlı mətnlər, işləyən kalkulyatorlar və yoxlama siyahıları.
-          </p>
-          <div className="animate-rise mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/ipoteka"
-              hash="kalkulyator"
-              className="inline-flex h-12 items-center gap-2 rounded-md bg-olive-bright px-5 font-semibold text-primary hover:bg-primary-foreground"
-            >
-              İpotekanı hesabla <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <a
-              href="#bolmeler"
-              className="inline-flex h-12 items-center rounded-md border border-primary-foreground/40 px-5 font-semibold hover:bg-primary-foreground/10"
-            >
-              Bölmələrə bax
-            </a>
-          </div>
+  return <div className="home-showcase">
+    <section className="home-hero">
+      <img src={hero.url} alt="Bakı sahilində müasir şəhər mənzərəsi" fetchPriority="high" />
+      <div className="home-hero-shade" />
+      <div className="home-hero-content">
+        <span className="hero-eyebrow">KAPİTAL VƏ ƏMLAK / AZƏRBAYCAN</span>
+        <h1>Gələcəyinizi<br/><em>hesablayın.</em></h1>
+        <p>Əmlakdan kapitala. Daha aydın qərarlar, daha güclü gələcək.</p>
+        <div className="hero-actions">
+          <Link to="/ipoteka" hash="kalkulyator" className="pill-button pill-primary">İpotekanızı hesablayın <ArrowRight size={17}/></Link>
+          <a href="#keshf-et" className="pill-button pill-glass">Platformanı kəşf edin</a>
         </div>
-      </section>
+      </div>
+      <span className="hero-index">01 — 04&nbsp;&nbsp; BİLİK / HESABLAMA / QƏRAR</span>
+    </section>
 
-      <section id="bolmeler" className="reveal-on-scroll mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
-        <p className="kicker text-olive">Dörd əsas mövzu</p>
-        <h2 className="mt-2 max-w-2xl text-3xl font-semibold sm:text-4xl">Hər bölmə alt mövzular, cədvəllər və suallarla</h2>
-        <ul className="mt-10 grid gap-6 md:grid-cols-2">
-          {TOPICS.map((t) => (
-            <li key={t.path}>
-              <Link
-                to={t.path}
-                className="group grid h-full overflow-hidden rounded-md border border-border bg-card transition-shadow hover:shadow-soft sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)]"
-              >
-                <div className="overflow-hidden">
-                  <img
-                    src={t.image}
-                    alt={t.imageAlt}
-                    width={1536}
-                    height={1024}
-                    loading="lazy"
-                    className="aspect-[3/2] size-full object-cover transition-transform duration-500 group-hover:scale-105 sm:aspect-auto"
-                  />
-                </div>
-                <div className="p-5 sm:p-6">
-                  <p className="kicker text-olive">{t.number}</p>
-                  <h3 className="mt-1 text-2xl font-semibold group-hover:text-olive">{t.title}</h3>
-                  <p className="mt-2 text-[0.95rem] text-muted-foreground">{t.short}</p>
-                  <ul className="mt-4 space-y-1 text-sm">
-                    {t.sections.slice(0, 4).map((s) => (
-                      <li key={s.id} className="truncate border-t border-border pt-1">
-                        {s.title}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-olive">
-                    {t.sections.length} alt mövzu <ArrowRight className="size-4" aria-hidden />
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+    <section className="intro-strip">
+      <p className="section-eyebrow">BİLGİDƏN QƏRARA</p>
+      <h2>Pulunuzu, əmlakınızı və<br className="desktop-break"/> ideyalarınızı daha yaxşı anlayın.</h2>
+      <p>Sadəcə oxumaq üçün deyil. Müqayisə etmək, hesablamaq və düzgün suallar vermək üçün yaradılıb.</p>
+    </section>
 
-      <section className="reveal-on-scroll border-y border-border bg-secondary">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="kicker text-olive">İnteraktiv alətlər</p>
-          <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Rəqəmi dəyişin – nəticə dərhal yenilənir</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {TOOLS.map((tool) => (
-              <li key={tool.title}>
-                <Link to={tool.to} hash={tool.hash} className="group block h-full rounded-md border border-border bg-card p-5 hover:border-olive">
-                  <Calculator className="size-6 text-olive" aria-hidden />
-                  <h3 className="mt-3 text-xl font-semibold group-hover:text-olive">{tool.title}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{tool.text}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10">
-            <MortgageCalculator />
+    <section id="keshf-et" className="feature-stack">
+      {features.map((f, i) => {
+        const Icon = featureIcons[i]!;
+        return <article key={f.to} className={`feature-panel feature-${f.tone}`}>
+          <div className="feature-copy">
+            <span className="section-eyebrow">{f.eyebrow}</span>
+            <Icon className="feature-icon" strokeWidth={1.35}/>
+            <h2>{f.title}</h2>
+            <p>{f.copy}</p>
+            <Link to={f.to} className="text-link">{f.cta} <ArrowRight size={17}/></Link>
           </div>
-        </div>
-      </section>
+          <Link to={f.to} className="feature-image" aria-label={f.cta}>
+            <img src={f.image} alt="" loading="lazy"/>
+            <span className="image-corner-label">KAPİTAL VƏ ƏMLAK&nbsp; / &nbsp;0{i+1}</span>
+          </Link>
+        </article>;
+      })}
+    </section>
 
-      <section className="reveal-on-scroll mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div>
-            <p className="kicker text-olive">Yanaşmamız</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Dəqiqlik rəqəmdən əvvəl gəlir</h2>
-            <p className="mt-4 text-muted-foreground">
-              Menyudakı <Search className="inline size-4 align-[-2px]" aria-hidden /> axtarışla istənilən termini bütün bölmələrdə tapa bilərsiniz.
-            </p>
-            <Link to="/menbeler" className="mt-5 inline-flex items-center gap-1.5 font-semibold text-olive hover:underline">
-              Rəsmi mənbələr və hüquqi qeyd <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <ul className="space-y-6">
-            {PRINCIPLES.map((p) => (
-              <li key={p.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-t border-border pt-6">
-                <p.Icon className="mt-1 size-6 text-olive" aria-hidden />
-                <div>
-                  <h3 className="text-xl font-semibold">{p.title}</h3>
-                  <p className="mt-1 text-muted-foreground">{p.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    </>
-  );
+    <section className="calculator-stage">
+      <div className="calculator-heading">
+        <span className="section-eyebrow">CANLI HESABLAMA / 01</span>
+        <h2>Rəqəmləri dəyişin.<br/><em>Nəticəni görün.</em></h2>
+        <p>İlkin ödəniş, faiz və müddəti daxil edin. Kalkulyator nəticəni sizin üçün yeniləsin.</p>
+      </div>
+      <div className="calculator-surface"><MortgageCalculator /></div>
+    </section>
+
+    <section className="quick-tools">
+      <div><span className="section-eyebrow">ALƏTLƏR VƏ İMKANLAR</span><h2>Qərar vermək üçün<br/>lazım olanlar.</h2></div>
+      <div className="tool-links">
+        <Link to="/ipoteka" hash="muqayise"><span>01</span> Bank təkliflərini müqayisə et <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="kalkulyator"><span>02</span> Kirayə gəlirliliyini hesabla <ArrowRight/></Link>
+        <Link to="/investisiya" hash="layihe-tehlili"><span>03</span> NPV və IRR analizi apar <ArrowRight/></Link>
+        <Link to="/menbeler"><span>04</span> Mənbələri və qeydləri yoxla <ArrowRight/></Link>
+      </div>
+    </section>
+    <footer className="home-endnote"><span>QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT.</span><span>© KAPİTAL VƏ ƏMLAK</span></footer>
+  </div>;
 }

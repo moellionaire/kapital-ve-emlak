@@ -83,16 +83,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kapital və Əmlak" },
+      { title: "MILYONCHU" },
       {
         name: "description",
-        content: "İpoteka, daşınmaz əmlak, investisiya və şirkət modeli haqqında izahlı bələdçi.",
+        content: "Maliyyə, investisiya, daşınmaz əmlak və biznes mövzularında inkişaf edən müstəqil platforma.",
       },
-      { name: "author", content: "Kapital və Əmlak" },
-      { property: "og:title", content: "Kapital və Əmlak" },
+      { name: "author", content: "MILYONCHU" },
+      { property: "og:title", content: "MILYONCHU" },
       {
         property: "og:description",
-        content: "İpoteka, daşınmaz əmlak, investisiya və şirkət modeli haqqında izahlı bələdçi.",
+        content: "Maliyyə, investisiya, daşınmaz əmlak və biznes mövzularında inkişaf edən müstəqil platforma.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

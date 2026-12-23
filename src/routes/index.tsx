@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass, Cpu } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const featureIcons = [House, Building2, ChartNoAxesCombined, ShieldCheck];
+const featureIcons = [House, Building2, ChartNoAxesCombined, ShieldCheck, ChartNoAxesCombined, Newspaper, DraftingCompass];
 const features = [
   { eyebrow: "01 / İPOTEKA", title: "Evin dəyərini yox, qərarın tam xərcini görün.", copy: "Aylıq ödənişdən əlavə komissiya, sığorta və ümumi geri ödənişi də hesablayın.", cta: "İpotekanı araşdır", to: "/ipoteka", image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1500&q=85&auto=format&fit=crop", tone: "light" },
   { eyebrow: "02 / DAŞINMAZ ƏMLAK", title: "Yaxşı əmlak rəqəmlərlə başlayır.", copy: "Lokasiya, alış qiyməti, təmir və kirayə gəlirini bir investisiya kimi qiymətləndirin.", cta: "Əmlaka bax", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
@@ -37,7 +37,7 @@ function Index() {
           <a href="#keshf-et" className="pill-button pill-glass">Platformanı kəşf edin</a>
         </div>
       </div>
-      <span className="hero-index">01 — 04&nbsp;&nbsp; BİLİK / HESABLAMA / QƏRAR</span>
+      <span className="hero-index">01 — 07&nbsp;&nbsp; BİLİK / HESABLAMA / QƏRAR</span>
     </section>
 
     <section className="intro-strip">

@@ -307,8 +307,6 @@ function FrontWall({ shell, height, color }: { shell: RoomShell; height: number;
   const front = shell.openings.filter((o) => o.wall === 2);
   if (!front.length) return <mesh position={[0, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>;
   return <group>
-    <mesh position={[-shell.width / 4, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width / 2, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>
-    <mesh position={[shell.width / 4, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width / 2, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>
     {front.map((o) => {
       const left = o.offset - o.width / 2;
       const right = o.offset + o.width / 2;

@@ -1,0 +1,13 @@
+name = "milyonchu-newsroom"
+main = "workers/newsroom-cron.ts"
+compatibility_date = "2026-12-23"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "NEWS_KV"
+id = "REPLACE_WITH_YOUR_EXISTING_NEWS_KV_NAMESPACE_ID"
+
+[triggers]
+crons = ["0 */4 * * *"]

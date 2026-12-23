@@ -17,35 +17,35 @@ const FEEDS: Feed[] = [
 ];
 
 function decode(value: string) {
-  return value.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/<[^>]+>/g, " ")
-    .replace(/\\s+/g, " ").trim();
+    .replace(/\s+/g, " ").trim();
 }
 function tag(xml: string, name: string) {
-  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\s[^>]*)?>([\s\S]*?)</" + name + ">", "i"));
   return match?.[1] ? decode(match[1]) : "";
 }
 function linkOf(xml: string) {
   const link = tag(xml, "link");
-  return /^https?:\\/\\//i.test(link) ? link : xml.match(/<link\\b[^>]*href=["']([^"']+)["']/i)?.[1] ?? "";
+  return /^https?:\/\//i.test(link) ? link : xml.match(/<link\b[^>]*href=["']([^"']+)["']/i)?.[1] ?? "";
 }
 function imageOf(xml: string) {
-  return xml.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*url=["']([^"']+)["']/i)?.[1];
+  return xml.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*url=["']([^"']+)["']/i)?.[1];
 }
 async function readFeed(feed: Feed): Promise<Story[]> {
   try {
     const res = await fetch(feed.url, { headers: { "User-Agent": "MILYONCHU newsroom/1.0", Accept: "application/rss+xml, application/atom+xml, application/xml" }, signal: AbortSignal.timeout(12000) });
     if (!res.ok) return [];
     const xml = await res.text();
-    const items = xml.match(/<(?:item|entry)(?:\\s[^>]*)?>[\\s\\S]*?<\\/(?:item|entry)>/gi) ?? [];
+    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
     return items.slice(0, 15).flatMap((item): Story[] => {
       const title = tag(item, "title");
       const url = linkOf(item);
       const rawDate = tag(item, "pubDate") || tag(item, "published") || tag(item, "updated") || tag(item, "dc:date");
       const parsed = Date.parse(rawDate);
       const summary = tag(item, "description") || tag(item, "summary") || tag(item, "content:encoded");
-      if (!title || !summary || !/^https?:\\/\\//i.test(url)) return [];
+      if (!title || !summary || !/^https?:\/\//i.test(url)) return [];
       return [{ title, summary: summary.slice(0, 900), url, publishedAt: Number.isNaN(parsed) ? new Date().toISOString() : new Date(parsed).toISOString(), source: feed.name, category: feed.category, ...(imageOf(item) ? { image: imageOf(item) } : {}) }];
     });
   } catch { return []; }
@@ -56,16 +56,16 @@ async function hash(value: string) {
 }
 function slugify(value: string) {
   const map: Record<string, string> = { ə:"e", ı:"i", ö:"o", ü:"u", ş:"s", ç:"c", ğ:"g" };
-  return value.toLocaleLowerCase("az").replace(/[əıöüşçğ]/g, (c) => map[c] ?? c).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || "xeber";
+  return value.toLocaleLowerCase("az").replace(/[əıöüşçğ]/g, (c) => map[c] ?? c).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 72) || "xeber";
 }
 function makeArticle(story: Story, id: string) {
-  const excerpt = story.summary.replace(/\\s+/g, " ").trim().slice(0, 900);
+  const excerpt = story.summary.replace(/\s+/g, " ").trim().slice(0, 900);
   const body = [
     "Bu xəbər açıq RSS lentindən avtomatik götürülüb. Aşağıdakı mətn ilkin mənbənin təqdim etdiyi qısa açıqlamadır; MILYONCHU tərəfindən müstəqil araşdırma və ya tərcümə kimi təqdim edilmir.",
     "Mənbənin xülasəsi:",
     excerpt,
     "Məlumatın tam konteksti, yenilənmələr və əlavə detallar üçün ilkin mənbəyə keçin."
-  ].join("\\n\\n");
+  ].join("\n\n");
   return {
     id, title: story.title.slice(0, 180), summary: excerpt.slice(0, 420), body,
     url: story.url, source: "RSS xəbər lenti", sourceName: story.source,
@@ -99,9 +99,8 @@ export default {
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(publishBatch(env));
   },
-  async fetch(request: Request, env: Env) {
-    if (request.method !== "POST") return new Response("MILYONCHU RSS newsroom is active.", { headers: { "content-type": "text/plain; charset=utf-8" } });
-    const result = await publishBatch(env);
-    return Response.json(result);
+  async fetch(request: Request) {
+    if (request.method !== "GET") return new Response("Method not allowed", { status: 405 });
+    return new Response("MILYONCHU RSS newsroom is active. Scheduled imports run every four hours.", { headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 };

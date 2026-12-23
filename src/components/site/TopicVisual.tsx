@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, BedDouble, Building2, ChartNoAxesCombined, Home, Sofa } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Topic } from "@/content/types";
 
 const variants = {

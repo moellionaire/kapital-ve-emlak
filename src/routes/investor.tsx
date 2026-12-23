@@ -24,13 +24,13 @@ function InvestorPage() {
   const [quotes, setQuotes] = useState<Quote[]>([]);
   useEffect(() => { fetch("/api/quotes").then((response) => response.ok ? response.json() : Promise.reject()).then((data: { quotes?: Quote[] }) => setQuotes(data.quotes ?? [])).catch(() => setQuotes([])); }, []);
   const quoteMap = new Map(quotes.map((quote) => [quote.symbol, quote]));
-  const groupLabel = (group: string) => group === "Texnologiya və platformalar" ? t("marketPlatforms") : group === "Yarımkeçiricilər və AI" ? t("chips") : group === "Kibertəhlükəsizlik və infrastruktur" ? t("infrastructure") : group === "ETF" ? t("etf") : group === "Digər aktivlər" ? t("otherAssets") : t("verify"));
+  const groupLabel = (group: string) => group === "Texnologiya və platformalar" ? t("marketPlatforms") : group === "Yarımkeçiricilər və AI" ? t("chips") : group === "Kibertəhlükəsizlik və infrastruktur" ? t("infrastructure") : group === "ETF" ? t("etf") : group === "Digər aktivlər" ? t("otherAssets") : t("verify");
   return <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
     <section className="relative overflow-hidden bg-[#101b2b] px-6 py-20 text-white md:px-12 md:py-28">
       <div className="mx-auto max-w-6xl">
         <p className="mb-5 text-xs font-semibold tracking-[.22em] text-[#9fc5f4]">MILYONCHU / INVEST</p>
-        <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">Kapitalı anla.<br/><span className="text-[#9fc5f4]">Gələcəyi araşdır.</span></h1>
-        <p className="mt-7 max-w-2xl text-lg text-white/70">İnvestisiya düşüncələri, texnologiya şirkətləri, bazar trendləri və açıq portfel izləmə siyahım.</p>
+        <h1 className="max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-7xl">{t("investTitle")}<br/><span className="text-[#9fc5f4]">{t("investTitle2")}</span></h1>
+        <p className="mt-7 max-w-2xl text-lg text-white/70">{t("investIntro")}</p>
         <div className="mt-10 flex flex-wrap gap-3"><a href="#portfel" className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#101b2b]">{t("portfolio")}</a><a href="/xeberler" className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white">{t("latestNews")} <ArrowUpRight className="ml-1 inline" size={16}/></a></div>
       </div>
     </section>

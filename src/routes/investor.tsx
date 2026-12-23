@@ -17,7 +17,14 @@ export const Route = createFileRoute("/investor")({
   component: InvestorPage,
 });
 
-type Quote = { symbol: string; price: number | null; currency: string; changePercent: number | null; asOf: string | null };\n\nfunction InvestorPage() {\n  const { t } = useLanguage();\n  const [quotes, setQuotes] = useState<Quote[]>([]);\n  useEffect(() => { fetch("/api/quotes").then((response) => response.ok ? response.json() : Promise.reject()).then((data: { quotes?: Quote[] }) => setQuotes(data.quotes ?? [])).catch(() => setQuotes([])); }, []);\n  const quoteMap = new Map(quotes.map((quote) => [quote.symbol, quote]));\n  const groupLabel = (group: string) => group === "Texnologiya və platformalar" ? t("marketPlatforms") : group === "Yarımkeçiricilər və AI" ? t("chips") : group === "Kibertəhlükəsizlik və infrastruktur" ? t("infrastructure") : group === "ETF" ? t("etf") : group === "Digər aktivlər" ? t("otherAssets") : t("verify"));
+type Quote = { symbol: string; price: number | null; currency: string; changePercent: number | null; asOf: string | null };
+
+function InvestorPage() {
+  const { t } = useLanguage();
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  useEffect(() => { fetch("/api/quotes").then((response) => response.ok ? response.json() : Promise.reject()).then((data: { quotes?: Quote[] }) => setQuotes(data.quotes ?? [])).catch(() => setQuotes([])); }, []);
+  const quoteMap = new Map(quotes.map((quote) => [quote.symbol, quote]));
+  const groupLabel = (group: string) => group === "Texnologiya və platformalar" ? t("marketPlatforms") : group === "Yarımkeçiricilər və AI" ? t("chips") : group === "Kibertəhlükəsizlik və infrastruktur" ? t("infrastructure") : group === "ETF" ? t("etf") : group === "Digər aktivlər" ? t("otherAssets") : t("verify"));
   return <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
     <section className="relative overflow-hidden bg-[#101b2b] px-6 py-20 text-white md:px-12 md:py-28">
       <div className="mx-auto max-w-6xl">

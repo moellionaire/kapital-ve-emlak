@@ -96,7 +96,7 @@ export function NewsDesk() {
       const categoryText = `${article.category} ${article.source}`.toLocaleLowerCase();
       const matchCategory = selectedCategory === "All" || (
         selectedCategory === "Finance & markets" ? /finance|market|business|econom|stock|invest|maliyyə|bazar|iqtisad/i.test(categoryText) :
-        selectedCategory === "Artificial intelligence" ? /artificial intelligence|\bai\b/i.test(categoryText) :
+        selectedCategory === "Artificial intelligence" ? /artificial intelligence|\bai\b|süni intellekt/i.test(categoryText) :
         selectedCategory === "Technology & chips" ? /technology|semiconductor|chip|tech|texnologiya|çip/i.test(categoryText) :
         selectedCategory === "Energy & infrastructure" ? /energy|infrastructure|data cent|enerji|infrastruktur/i.test(categoryText) :
         selectedCategory === "Real estate" ? /real estate|property|housing|daşınmaz|əmlak/i.test(categoryText) :

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, Grid, OrbitControls, TransformControls } from "@react-three/drei";
 import * as THREE from "three";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import {
   ArrowLeft, Box, Camera, Copy, Download, Eye, FileUp, Grid3X3,
   ImageDown, Layers3, Move3D, Redo2, RotateCw, Search, Trash2, Undo2, ZoomIn
@@ -60,6 +61,7 @@ function StudioPage() {
   const [future, setFuture] = useState<Project[]>([]);
   const [viewportCanvas, setViewportCanvas] = useState<HTMLCanvasElement | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
+  const exportRef = useRef<THREE.Group>(null);
   const selected = project.items.find((item) => item.id === selectedId) ?? null;
 
   useEffect(() => {
@@ -168,6 +170,17 @@ function StudioPage() {
     } catch { window.alert("Fayl oxunmadı. Studio JSON layihə faylını seçin."); }
     event.target.value = "";
   };
+  const exportGlb = () => {
+    const group = exportRef.current;
+    if (!group) return;
+    new GLTFExporter().parse(group, (result) => {
+      if (!(result instanceof ArrayBuffer)) return;
+      const blob = new Blob([result], { type: "model/gltf-binary" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "kapital-emlak-model.glb"; a.click();
+      URL.revokeObjectURL(url);
+    }, (error) => { console.error(error); window.alert("GLB ixracı zamanı xəta baş verdi."); }, { binary: true });
+  };
   const exportImage = () => {
     if (!viewportCanvas) return;
     const a = document.createElement("a"); a.href = viewportCanvas.toDataURL("image/png"); a.download = "kapital-emlak-render.png"; a.click();
@@ -190,6 +203,7 @@ function StudioPage() {
           <button onClick={undo} disabled={!history.length} title="Geri al" className="studio-icon"><Undo2 size={17}/></button>
           <button onClick={redo} disabled={!future.length} title="Təkrar et" className="studio-icon"><Redo2 size={17}/></button>
           <button onClick={exportProject} className="studio-action"><Download size={16}/> JSON</button>
+          <button onClick={exportGlb} className="studio-action"><Box size={16}/> GLB</button>
           <button onClick={() => importRef.current?.click()} className="studio-action"><FileUp size={16}/> Aç</button>
           <input ref={importRef} type="file" accept="application/json,.json" onChange={importProject} className="hidden"/>
         </div>
@@ -231,8 +245,10 @@ function StudioPage() {
               <ambientLight intensity={project.env.sky === "night" ? 0.25 : 0.8}/>
               <directionalLight position={[Math.cos((project.env.sunHour / 24) * Math.PI * 2) * 10, Math.max(2, Math.sin((project.env.sunHour / 24) * Math.PI * 2) * 12), Math.sin((project.env.sunHour / 24) * Math.PI * 2) * 10]} intensity={project.env.sunStrength} castShadow={project.env.shadows}/>
               <Environment preset={project.env.sky === "night" ? "night" : project.env.sky === "day" ? "city" : "studio"}/>
-              <SceneShell shell={project.shell} showCeiling={showCeiling}/>
-              {project.items.map((item) => <SceneItem key={item.id} item={item} selected={item.id === selectedId} mode={mode} onSelect={() => setSelectedId(item.id)} onCommit={(position, rotation, scale) => patchItem(item.id, { position, rotationY: rotation, scale })}/>)}
+              <group ref={exportRef}>
+                <SceneShell shell={project.shell} showCeiling={showCeiling}/>
+                {project.items.map((item) => <SceneItem key={item.id} item={item} selected={item.id === selectedId} mode={mode} onSelect={() => setSelectedId(item.id)} onCommit={(position, rotation, scale) => patchItem(item.id, { position, rotationY: rotation, scale })}/>)}
+              </group>
               <Grid position={[0, -0.015, 0]} args={[40, 40]} cellSize={1} cellThickness={0.5} cellColor="#87949c" sectionSize={5} sectionThickness={1} sectionColor="#65737e" fadeDistance={30} infiniteGrid/>
               <OrbitControls makeDefault minDistance={2} maxDistance={35} maxPolarAngle={Math.PI / 2.03}/>
               <CameraController preset={cameraPreset} shellHeight={shellHeight}/>

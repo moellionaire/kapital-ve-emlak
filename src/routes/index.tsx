@@ -27,7 +27,8 @@ const features = [
   { eyebrow: "07 / DESIGN & PROPERTY", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell modeli.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
-function Index() {\n  const { t } = useLanguage();
+function Index() {
+  const { t } = useLanguage();
   return <div className="home-showcase">
     <section className="home-hero">
       <img src={hero.url} alt="Bakı sahilində müasir şəhər mənzərəsi" fetchPriority="high" />

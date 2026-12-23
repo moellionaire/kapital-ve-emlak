@@ -8,7 +8,7 @@ import {
   ImageDown, Layers3, Move3D, Redo2, RotateCw, Search, Trash2, Undo2, ZoomIn
 } from "lucide-react";
 import { CATALOG_LIST, CATEGORIES, type CatalogItem, type Part, type Slot } from "@/studio/catalog";
-import type { Env, Item, Mat, Project, Shell, ShellType, Vec3 } from "@/studio/types";
+import type { Env, Item, Mat, Opening, Project, RoomShell, Shell, ShellType, Vec3 } from "@/studio/types";
 import { formatNumber } from "@/lib/format";
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -130,6 +130,18 @@ function StudioPage() {
     setFuture((f) => f.slice(1));
     setProject(next);
   };
+  const addOpening = (kind: Opening["kind"]) => {
+    if (project.shell.type !== "room") return;
+    const width = kind === "door" ? 0.9 : 1.4;
+    const height = kind === "door" ? 2.1 : 1.25;
+    const opening: Opening = { id: uid(), kind, wall: 2, offset: 0, width, height, sill: kind === "door" ? 0 : 0.9, open: 0 };
+    commit({ ...project, shell: { ...project.shell, openings: [...project.shell.openings, opening] } });
+  };
+  const removeOpening = (id: string) => {
+    if (project.shell.type !== "room") return;
+    commit({ ...project, shell: { ...project.shell, openings: project.shell.openings.filter((o) => o.id !== id) } });
+  };
+
   const changeShell = (type: ShellType) => {
     const common = { width: 8, depth: 6 };
     let shell: Shell;
@@ -214,7 +226,7 @@ function StudioPage() {
             </div>
           </div>
           <div className="relative h-[62vh] min-h-[480px] lg:h-[calc(100vh-116px)]">
-            <Canvas shadows dpr={[1, 1.7]} camera={{ position: [9, 7, 10], fov: 45 }} gl={{ preserveDrawingBuffer: true, antialias: true }} onCreated={({ gl }) => setViewportCanvas(gl.domElement)}>
+            <Canvas shadows dpr={[1, 1.7]} onPointerMissed={() => setSelectedId(null)} camera={{ position: [9, 7, 10], fov: 45 }} gl={{ preserveDrawingBuffer: true, antialias: true }} onCreated={({ gl }) => setViewportCanvas(gl.domElement)}>
               <color attach="background" args={["#dce3e6"]}/>
               <ambientLight intensity={project.env.sky === "night" ? 0.25 : 0.8}/>
               <directionalLight position={[5, 9, 4]} intensity={project.env.sunStrength} castShadow={project.env.shadows}/>
@@ -246,7 +258,7 @@ function StudioPage() {
           </div> : <div className="space-y-5 p-4">
             <div><h2 className="mb-3 text-sm font-semibold">Səhnə tipi</h2><div className="grid grid-cols-2 gap-2">{([{type:"room",label:"Otaq"},{type:"facade",label:"Fasad"},{type:"yard",label:"Həyət"},{type:"commercial",label:"Kommersiya"}] as const).map((s) => <button key={s.type} onClick={() => changeShell(s.type)} className={`rounded-md border px-3 py-2 text-sm ${project.shell.type === s.type ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-white/10 bg-[#202c38]"}`}>{s.label}</button>)}</div></div>
             <div><h2 className="mb-2 text-sm font-semibold">Ölçülər (metr)</h2><div className="grid grid-cols-2 gap-2"><Field label="En" type="number" value={String(project.shell.width)} onChange={(v) => commit({ ...project, shell: { ...project.shell, width: clamp(Number(v), 2, 80) } as Shell })}/><Field label="Dərinlik" type="number" value={String(project.shell.depth)} onChange={(v) => commit({ ...project, shell: { ...project.shell, depth: clamp(Number(v), 2, 80) } as Shell })}/>{("height" in project.shell) && <Field label="Hündürlük" type="number" value={String(project.shell.height)} onChange={(v) => commit({ ...project, shell: { ...project.shell, height: clamp(Number(v), 2, 12) } as Shell })} />}</div></div>
-            <div><h2 className="mb-2 text-sm font-semibold">Mühit və işıq</h2><label className="mb-1 block text-xs text-slate-400">Mühit</label><select value={project.env.sky} onChange={(e) => commit({ ...project, env: { ...project.env, sky: e.target.value as Env["sky"] } })} className="studio-select"><option value="studio">Studia</option><option value="day">Gündüz</option><option value="night">Gecə</option></select><label className="mb-1 mt-3 block text-xs text-slate-400">Günəş gücü: {project.env.sunStrength.toFixed(1)}</label><input type="range" min="0" max="5" step="0.1" value={project.env.sunStrength} onChange={(e) => commit({ ...project, env: { ...project.env, sunStrength: Number(e.target.value) } })} className="w-full accent-emerald-400"/><label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.env.shadows} onChange={(e) => commit({ ...project, env: { ...project.env, shadows: e.target.checked } })}/> Kölgələr</label></div>
+            {project.shell.type === "room" && <div><h2 className="mb-2 text-sm font-semibold">Qapı və pəncərə</h2><div className="grid grid-cols-2 gap-2"><button onClick={() => addOpening("door")} className="studio-action justify-center">+ Qapı</button><button onClick={() => addOpening("window")} className="studio-action justify-center">+ Pəncərə</button></div><div className="mt-2 space-y-2">{project.shell.openings.map((opening) => <div key={opening.id} className="flex items-center justify-between rounded-md bg-[#202c38] px-3 py-2 text-xs"><span>{opening.kind === "door" ? "Qapı" : "Pəncərə"} · {opening.width} × {opening.height} m</span><button onClick={() => removeOpening(opening.id)} className="text-rose-300 hover:text-rose-200">Sil</button></div>)}</div></div>}<div><h2 className="mb-2 text-sm font-semibold">Mühit və işıq</h2><label className="mb-1 block text-xs text-slate-400">Mühit</label><select value={project.env.sky} onChange={(e) => commit({ ...project, env: { ...project.env, sky: e.target.value as Env["sky"] } })} className="studio-select"><option value="studio">Studia</option><option value="day">Gündüz</option><option value="night">Gecə</option></select><label className="mb-1 mt-3 block text-xs text-slate-400">Günəş gücü: {project.env.sunStrength.toFixed(1)}</label><input type="range" min="0" max="5" step="0.1" value={project.env.sunStrength} onChange={(e) => commit({ ...project, env: { ...project.env, sunStrength: Number(e.target.value) } })} className="w-full accent-emerald-400"/><label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.env.shadows} onChange={(e) => commit({ ...project, env: { ...project.env, shadows: e.target.checked } })}/> Kölgələr</label></div>
             <div className="rounded-lg bg-[#202c38] p-3"><div className="text-xs text-slate-400">Hesablanan sahə</div><div className="mt-1 text-2xl font-semibold">{formatNumber(project.shell.width * project.shell.depth, 2)} m²</div><div className="mt-1 text-xs text-slate-400">Təxmini daxili döşəmə sahəsi</div></div>
             <button onClick={() => { const shot = { id: uid(), name: `Kamera ${project.shots.length + 1}`, position: [9, 7, 10] as Vec3, target: [0, 1, 0] as Vec3 }; commit({ ...project, shots: [...project.shots, shot] }); }} className="studio-action w-full justify-center"><Camera size={15}/> Kamera nöqtəsi əlavə et</button>
           </div>}
@@ -284,9 +296,36 @@ function SceneShell({ shell, showCeiling }: { shell: Shell; showCeiling: boolean
     <mesh position={[0,height/2,-shell.depth/2]} castShadow><boxGeometry args={[shell.width,height,0.14]}/><meshStandardMaterial color={wallColor}/></mesh>
     <mesh position={[-shell.width/2,height/2,0]} castShadow><boxGeometry args={[0.14,height,shell.depth]}/><meshStandardMaterial color={wallColor}/></mesh>
     <mesh position={[shell.width/2,height/2,0]} castShadow><boxGeometry args={[0.14,height,shell.depth]}/><meshStandardMaterial color={wallColor}/></mesh>
-    <mesh position={[0,height/2,shell.depth/2]} castShadow><boxGeometry args={[shell.width,height,0.14]}/><meshStandardMaterial color={wallColor}/></mesh>
+    {shell.type === "room" ? <FrontWall shell={shell} height={height} color={wallColor}/> : <mesh position={[0,height/2,shell.depth/2]} castShadow><boxGeometry args={[shell.width,height,0.14]}/><meshStandardMaterial color={wallColor}/></mesh>}
     {showCeiling && <mesh position={[0,height,0]}><boxGeometry args={[shell.width,0.08,shell.depth]}/><meshStandardMaterial color="#f7f5ef" transparent opacity={0.72}/></mesh>}
     {shell.type === "commercial" && <mesh position={[0,height*0.48,shell.depth/2+0.08]}><boxGeometry args={[shell.width*shell.glazing,height*0.86,0.06]}/><meshStandardMaterial color="#91c2d0" transparent opacity={0.35} metalness={0.2}/></mesh>}
+  </group>;
+}
+
+
+function FrontWall({ shell, height, color }: { shell: RoomShell; height: number; color: string }) {
+  const front = shell.openings.filter((o) => o.wall === 2);
+  if (!front.length) return <mesh position={[0, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>;
+  return <group>
+    <mesh position={[-shell.width / 4, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width / 2, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>
+    <mesh position={[shell.width / 4, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width / 2, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>
+    {front.map((o) => {
+      const left = o.offset - o.width / 2;
+      const right = o.offset + o.width / 2;
+      const sillTop = o.sill;
+      const openingTop = Math.min(height, o.sill + o.height);
+      const z = shell.depth / 2;
+      return <group key={o.id}>
+        {left > -shell.width / 2 && <mesh position={[(left - shell.width / 2) / 2, height / 2, z]} castShadow><boxGeometry args={[left + shell.width / 2, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
+        {right < shell.width / 2 && <mesh position={[(right + shell.width / 2) / 2, height / 2, z]} castShadow><boxGeometry args={[shell.width / 2 - right, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
+        {sillTop > 0 && <mesh position={[o.offset, sillTop / 2, z]} castShadow><boxGeometry args={[o.width, sillTop, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
+        {openingTop < height && <mesh position={[o.offset, (openingTop + height) / 2, z]} castShadow><boxGeometry args={[o.width, height - openingTop, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
+        {o.kind === "window" ? <mesh position={[o.offset, o.sill + o.height / 2, z + 0.035]}><boxGeometry args={[o.width - 0.08, o.height - 0.08, 0.035]}/><meshStandardMaterial color="#8fc5d4" transparent opacity={0.42} roughness={0.16}/></mesh> : <group position={[left, 0, z + 0.1]} rotation={[0, o.open * Math.PI / 180, 0]}><mesh position={[o.width / 2, o.height / 2, 0]} castShadow><boxGeometry args={[o.width - 0.06, o.height - 0.04, 0.055]}/><meshStandardMaterial color="#8a6344" roughness={0.58}/></mesh><mesh position={[o.width - 0.1, o.height / 2, 0.04]}><sphereGeometry args={[0.035, 12, 10]}/><meshStandardMaterial color="#d4b56d" metalness={0.75}/></mesh></group>}
+        <mesh position={[left + 0.025, (o.sill + openingTop) / 2, z + 0.09]}><boxGeometry args={[0.05, openingTop - o.sill, 0.08]}/><meshStandardMaterial color="#d1c2a9"/></mesh>
+        <mesh position={[right - 0.025, (o.sill + openingTop) / 2, z + 0.09]}><boxGeometry args={[0.05, openingTop - o.sill, 0.08]}/><meshStandardMaterial color="#d1c2a9"/></mesh>
+        <mesh position={[o.offset, openingTop - 0.025, z + 0.09]}><boxGeometry args={[o.width, 0.05, 0.08]}/><meshStandardMaterial color="#d1c2a9"/></mesh>
+      </group>;
+    })}
   </group>;
 }
 

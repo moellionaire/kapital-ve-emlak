@@ -1,4 +1,4 @@
-name: Verify project (latest)
+name: Verify project (final pass)
 on:
   push:
     branches: ["main", "feature/complete-3d-studio"]

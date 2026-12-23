@@ -5,11 +5,11 @@ import { Environment, Grid, OrbitControls, TransformControls } from "@react-thre
 import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import {
-  ArrowLeft, Box, Camera, Copy, Download, Eye, FileUp, Grid3X3,
-  ImageDown, Layers3, Move3D, Redo2, RotateCw, Search, Trash2, Undo2, ZoomIn
+  ArrowLeft, Box, Camera, Copy, Download, Eye, FileUp, Film, Grid3X3,
+  ImageDown, Layers3, Move3D, Pause, Play, Redo2, RotateCw, Search, Trash2, Undo2, ZoomIn
 } from "lucide-react";
 import { CATALOG_LIST, CATEGORIES, type CatalogItem, type Part, type Slot } from "@/studio/catalog";
-import type { Env, Item, Mat, Opening, Project, RoomShell, Shell, ShellType, Vec3 } from "@/studio/types";
+import type { Env, Item, Keyframe, Mat, Opening, Project, RoomShell, Shell, ShellType, Vec3 } from "@/studio/types";
 import { formatNumber } from "@/lib/format";
 
 const uid = () => globalThis.crypto?.randomUUID?.() ?? `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -57,12 +57,55 @@ function StudioPage() {
   const [saved, setSaved] = useState(false);
   const [showCeiling, setShowCeiling] = useState(false);
   const [cameraPreset, setCameraPreset] = useState<"perspective" | "top" | "front">("perspective");
+  const [playhead, setPlayhead] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [doorAngle, setDoorAngle] = useState(0);
+  const cameraRef = useRef<THREE.Camera | null>(null);
+  const registerCamera = useCallback((camera: THREE.Camera) => { cameraRef.current = camera; }, []);
   const [history, setHistory] = useState<Project[]>([]);
   const [future, setFuture] = useState<Project[]>([]);
   const [viewportCanvas, setViewportCanvas] = useState<HTMLCanvasElement | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const exportRef = useRef<THREE.Group>(null);
   const selected = project.items.find((item) => item.id === selectedId) ?? null;
+  useEffect(() => {
+    if (!playing) return;
+    const step = 1 / Math.max(1, project.anim.fps);
+    const timer = window.setInterval(() => {
+      setPlayhead((value) => value >= project.anim.duration ? 0 : Math.min(project.anim.duration, value + step));
+    }, 1000 / Math.max(1, project.anim.fps));
+    return () => window.clearInterval(timer);
+  }, [playing, project.anim.duration, project.anim.fps]);
+
+  useEffect(() => {
+    const frames = [...project.anim.keyframes].sort((a, b) => a.t - b.t);
+    if (!frames.length || !cameraRef.current) return;
+    let left = frames[0]!;
+    let right = frames[frames.length - 1]!;
+    for (let i = 0; i < frames.length - 1; i++) {
+      if (playhead >= frames[i]!.t && playhead <= frames[i + 1]!.t) {
+        left = frames[i]!;
+        right = frames[i + 1]!;
+        break;
+      }
+    }
+    const span = right.t - left.t;
+    const amount = span <= 0 ? 0 : clamp((playhead - left.t) / span, 0, 1);
+    const lerp = (a: number, b: number) => a + (b - a) * amount;
+    cameraRef.current.position.set(
+      lerp(left.position[0], right.position[0]),
+      lerp(left.position[1], right.position[1]),
+      lerp(left.position[2], right.position[2]),
+    );
+    cameraRef.current.lookAt(
+      lerp(left.target[0], right.target[0]),
+      lerp(left.target[1], right.target[1]),
+      lerp(left.target[2], right.target[2]),
+    );
+    setDoorAngle(lerp(left.door, right.door));
+    setProject((current) => ({ ...current, env: { ...current.env, sunHour: lerp(left.sunHour, right.sunHour) } }));
+  }, [playhead, project.anim.keyframes]);
+
 
   useEffect(() => {
     try {
@@ -142,6 +185,18 @@ function StudioPage() {
   const removeOpening = (id: string) => {
     if (project.shell.type !== "room") return;
     commit({ ...project, shell: { ...project.shell, openings: project.shell.openings.filter((o) => o.id !== id) } });
+  };
+
+  const addKeyframe = () => {
+    const camera = cameraRef.current;
+    if (!camera) return;
+    const frame: Keyframe = {
+      id: uid(), t: Number(playhead.toFixed(2)),
+      position: [camera.position.x, camera.position.y, camera.position.z],
+      target: [0, shellHeight * 0.35, 0],
+      sunHour: project.env.sunHour, door: doorAngle,
+    };
+    commit({ ...project, anim: { ...project.anim, keyframes: [...project.anim.keyframes.filter((key) => Math.abs(key.t - frame.t) > 0.01), frame].sort((a, b) => a.t - b.t) } });
   };
 
   const changeShell = (type: ShellType) => {
@@ -246,14 +301,22 @@ function StudioPage() {
               <directionalLight position={[Math.cos((project.env.sunHour / 24) * Math.PI * 2) * 10, Math.max(2, Math.sin((project.env.sunHour / 24) * Math.PI * 2) * 12), Math.sin((project.env.sunHour / 24) * Math.PI * 2) * 10]} intensity={project.env.sunStrength} castShadow={project.env.shadows}/>
               <Environment preset={project.env.sky === "night" ? "night" : project.env.sky === "day" ? "city" : "studio"}/>
               <group ref={exportRef}>
-                <SceneShell shell={project.shell} showCeiling={showCeiling}/>
+                <SceneShell shell={project.shell} showCeiling={showCeiling} doorAngle={doorAngle}/>
                 {project.items.map((item) => <SceneItem key={item.id} item={item} selected={item.id === selectedId} mode={mode} onSelect={() => setSelectedId(item.id)} onCommit={(position, rotation, scale) => patchItem(item.id, { position, rotationY: rotation, scale })}/>)}
               </group>
               <Grid position={[0, -0.015, 0]} args={[40, 40]} cellSize={1} cellThickness={0.5} cellColor="#87949c" sectionSize={5} sectionThickness={1} sectionColor="#65737e" fadeDistance={30} infiniteGrid/>
               <OrbitControls makeDefault minDistance={2} maxDistance={35} maxPolarAngle={Math.PI / 2.03}/>
-              <CameraController preset={cameraPreset} shellHeight={shellHeight}/>
+              <CameraController preset={cameraPreset} shellHeight={shellHeight} onReady={registerCamera}/>
             </Canvas>
             <div className="pointer-events-none absolute bottom-4 left-4 rounded-lg border border-white/50 bg-white/80 px-3 py-2 text-xs text-slate-700 shadow"><strong>{shellLabel}</strong> · {project.items.length} obyekt · Ölçülər metr ilə</div>
+          </div>
+          <div className="border-t border-white/10 bg-[#111a23] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-sm font-semibold"><Film size={16} className="text-emerald-300"/> Animasiya timeline</div>
+              <div className="flex items-center gap-2"><button onClick={() => setPlaying((v) => !v)} className="studio-action">{playing ? <Pause size={15}/> : <Play size={15}/>} {playing ? "Dayandır" : "Oynat"}</button><button onClick={addKeyframe} className="studio-action">+ Keyframe</button><span className="text-xs text-slate-400">{playhead.toFixed(2)}s / {project.anim.duration}s</span></div>
+            </div>
+            <input aria-label="Animasiya vaxtı" type="range" min="0" max={project.anim.duration} step="0.05" value={playhead} onChange={(e) => { setPlaying(false); setPlayhead(Number(e.target.value)); }} className="mt-3 w-full accent-emerald-400"/>
+            <div className="mt-2 flex flex-wrap gap-2">{project.anim.keyframes.map((frame) => <button key={frame.id} onClick={() => { setPlaying(false); setPlayhead(frame.t); }} className="rounded border border-white/10 bg-[#202c38] px-2 py-1 text-[11px] text-slate-300 hover:border-emerald-400">● {frame.t.toFixed(2)}s</button>)}{project.anim.keyframes.length === 0 && <span className="text-xs text-slate-500">Kameranı yerləşdir, vaxtı seç və keyframe əlavə et.</span>}</div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#141e28] px-4 py-3 text-xs text-slate-400"><span>Sol klik: seç · Sürüşdür: kamera · Təkər: yaxınlaşdır</span><span>Layihə brauzerdə avtomatik saxlanılır</span></div>
         </main>
@@ -298,17 +361,18 @@ function VectorFields({ values, onChange, step = 0.1 }: { values: Vec3; onChange
   return <div className="grid grid-cols-3 gap-1.5">{(["X","Y","Z"] as const).map((axis, i) => <label key={axis} className="min-w-0"><span className="mb-1 block text-[10px] text-slate-500">{axis}</span><input type="number" step={step} value={Number(values[i].toFixed(2))} onChange={(e) => { const next = [...values] as Vec3; next[i] = Number(e.target.value); onChange(next); }} className="w-full min-w-0 rounded border border-white/10 bg-[#0f1720] px-2 py-2 text-xs"/></label>)}</div>;
 }
 
-function CameraController({ preset, shellHeight }: { preset: "perspective" | "top" | "front"; shellHeight: number }) {
+function CameraController({ preset, shellHeight, onReady }: { preset: "perspective" | "top" | "front"; shellHeight: number; onReady: (camera: THREE.Camera) => void }) {
   const { camera } = useThree();
   useEffect(() => {
+    onReady(camera);
     if (preset === "top") camera.position.set(0, Math.max(12, shellHeight * 2.2), 0.01);
     else if (preset === "front") camera.position.set(0, Math.max(2.5, shellHeight * 0.65), 14);
     else camera.position.set(9, Math.max(6, shellHeight * 1.8), 10);
     camera.lookAt(0, shellHeight * 0.35, 0);
-  }, [camera, preset, shellHeight]);
+  }, [camera, preset, shellHeight, onReady]);
   return null;
 }
-function SceneShell({ shell, showCeiling }: { shell: Shell; showCeiling: boolean }) {
+function SceneShell({ shell, showCeiling, doorAngle }: { shell: Shell; showCeiling: boolean; doorAngle: number }) {
   const height = shell.type === "room" || shell.type === "commercial" ? shell.height : shell.type === "facade" ? shell.floors * shell.floorHeight : 0.15;
   const floorColor = shell.type === "room" ? shell.floor.color : shell.type === "commercial" ? shell.floor.color : shell.type === "yard" ? shell.paving.color : "#9c9c98";
   const wallColor = shell.type === "room" ? shell.walls.color : shell.type === "commercial" ? shell.walls.color : shell.type === "facade" ? shell.wall.color : "#b7b4ad";
@@ -319,14 +383,14 @@ function SceneShell({ shell, showCeiling }: { shell: Shell; showCeiling: boolean
     <mesh position={[0,height/2,-shell.depth/2]} castShadow><boxGeometry args={[shell.width,height,0.14]}/><meshStandardMaterial color={wallColor}/></mesh>
     <mesh position={[-shell.width/2,height/2,0]} castShadow><boxGeometry args={[0.14,height,shell.depth]}/><meshStandardMaterial color={wallColor}/></mesh>
     <mesh position={[shell.width/2,height/2,0]} castShadow><boxGeometry args={[0.14,height,shell.depth]}/><meshStandardMaterial color={wallColor}/></mesh>
-    {shell.type === "room" ? <FrontWall shell={shell} height={height} color={wallColor}/> : <mesh position={[0,height/2,shell.depth/2]} castShadow><boxGeometry args={[shell.width,height,0.14]}/><meshStandardMaterial color={wallColor}/></mesh>}
+    {shell.type === "room" ? <FrontWall shell={shell} height={height} color={wallColor} doorAngle={doorAngle}/> : <mesh position={[0,height/2,shell.depth/2]} castShadow><boxGeometry args={[shell.width,height,0.14]}/><meshStandardMaterial color={wallColor}/></mesh>}
     {showCeiling && <mesh position={[0,height,0]}><boxGeometry args={[shell.width,0.08,shell.depth]}/><meshStandardMaterial color="#f7f5ef" transparent opacity={0.72}/></mesh>}
     {shell.type === "commercial" && <><mesh position={[0,height*0.48,shell.depth/2+0.08]}><boxGeometry args={[shell.width*shell.glazing,height*0.86,0.06]}/><meshStandardMaterial color="#91c2d0" transparent opacity={0.35} metalness={0.2}/></mesh>{shell.counter && <mesh position={[0,0.55,0]} castShadow><boxGeometry args={[2.2,1.1,0.65]}/><meshStandardMaterial color="#79583e"/></mesh>}</>}
   </group>;
 }
 
 
-function FrontWall({ shell, height, color }: { shell: RoomShell; height: number; color: string }) {
+function FrontWall({ shell, height, color, doorAngle }: { shell: RoomShell; height: number; color: string; doorAngle: number }) {
   const front = shell.openings.filter((o) => o.wall === 2);
   if (!front.length) return <mesh position={[0, height / 2, shell.depth / 2]} castShadow><boxGeometry args={[shell.width, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>;
   return <group>
@@ -341,7 +405,7 @@ function FrontWall({ shell, height, color }: { shell: RoomShell; height: number;
         {right < shell.width / 2 && <mesh position={[(right + shell.width / 2) / 2, height / 2, z]} castShadow><boxGeometry args={[shell.width / 2 - right, height, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
         {sillTop > 0 && <mesh position={[o.offset, sillTop / 2, z]} castShadow><boxGeometry args={[o.width, sillTop, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
         {openingTop < height && <mesh position={[o.offset, (openingTop + height) / 2, z]} castShadow><boxGeometry args={[o.width, height - openingTop, 0.14]}/><meshStandardMaterial color={color}/></mesh>}
-        {o.kind === "window" ? <mesh position={[o.offset, o.sill + o.height / 2, z + 0.035]}><boxGeometry args={[o.width - 0.08, o.height - 0.08, 0.035]}/><meshStandardMaterial color="#8fc5d4" transparent opacity={0.42} roughness={0.16}/></mesh> : <group position={[left, 0, z + 0.1]} rotation={[0, o.open * Math.PI / 180, 0]}><mesh position={[o.width / 2, o.height / 2, 0]} castShadow><boxGeometry args={[o.width - 0.06, o.height - 0.04, 0.055]}/><meshStandardMaterial color="#8a6344" roughness={0.58}/></mesh><mesh position={[o.width - 0.1, o.height / 2, 0.04]}><sphereGeometry args={[0.035, 12, 10]}/><meshStandardMaterial color="#d4b56d" metalness={0.75}/></mesh></group>}
+        {o.kind === "window" ? <mesh position={[o.offset, o.sill + o.height / 2, z + 0.035]}><boxGeometry args={[o.width - 0.08, o.height - 0.08, 0.035]}/><meshStandardMaterial color="#8fc5d4" transparent opacity={0.42} roughness={0.16}/></mesh> : <group position={[left, 0, z + 0.1]} rotation={[0, (doorAngle || o.open) * Math.PI / 180, 0]}><mesh position={[o.width / 2, o.height / 2, 0]} castShadow><boxGeometry args={[o.width - 0.06, o.height - 0.04, 0.055]}/><meshStandardMaterial color="#8a6344" roughness={0.58}/></mesh><mesh position={[o.width - 0.1, o.height / 2, 0.04]}><sphereGeometry args={[0.035, 12, 10]}/><meshStandardMaterial color="#d4b56d" metalness={0.75}/></mesh></group>}
         <mesh position={[left + 0.025, (o.sill + openingTop) / 2, z + 0.09]}><boxGeometry args={[0.05, openingTop - o.sill, 0.08]}/><meshStandardMaterial color="#d1c2a9"/></mesh>
         <mesh position={[right - 0.025, (o.sill + openingTop) / 2, z + 0.09]}><boxGeometry args={[0.05, openingTop - o.sill, 0.08]}/><meshStandardMaterial color="#d1c2a9"/></mesh>
         <mesh position={[o.offset, openingTop - 0.025, z + 0.09]}><boxGeometry args={[o.width, 0.05, 0.08]}/><meshStandardMaterial color="#d1c2a9"/></mesh>

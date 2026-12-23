@@ -3,7 +3,7 @@ import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck } from "
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 
-const TITLE = "Kapital və Əmlak — ağıllı əmlak və kapital qərarları";
+const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İpoteka, daşınmaz əmlak, investisiya və biznes qərarlarını anlamaq və hesablamaq üçün interaktiv platforma.";
 
 export const Route = createFileRoute("/")({
@@ -29,7 +29,7 @@ function Index() {
       <img src={hero.url} alt="Bakı sahilində müasir şəhər mənzərəsi" fetchPriority="high" />
       <div className="home-hero-shade" />
       <div className="home-hero-content">
-        <span className="hero-eyebrow">KAPİTAL VƏ ƏMLAK / AZƏRBAYCAN</span>
+        <span className="hero-eyebrow">MILYONCHU / AZƏRBAYCAN</span>
         <h1>Gələcəyinizi<br/><em>hesablayın.</em></h1>
         <p>Əmlakdan kapitala. Daha aydın qərarlar, daha güclü gələcək.</p>
         <div className="hero-actions">
@@ -59,7 +59,7 @@ function Index() {
           </div>
           <Link to={f.to} className="feature-image" aria-label={f.cta}>
             <img src={f.image} alt="" loading="lazy"/>
-            <span className="image-corner-label">KAPİTAL VƏ ƏMLAK&nbsp; / &nbsp;0{i+1}</span>
+            <span className="image-corner-label">MILYONCHU&nbsp; / &nbsp;0{i+1}</span>
           </Link>
         </article>;
       })}
@@ -83,6 +83,6 @@ function Index() {
         <Link to="/menbeler"><span>04</span> Mənbələri və qeydləri yoxla <ArrowRight/></Link>
       </div>
     </section>
-    <footer className="home-endnote"><span>QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT.</span><span>© KAPİTAL VƏ ƏMLAK</span></footer>
+    <footer className="home-endnote"><span>QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT.</span><span>© MILYONCHU</span></footer>
   </div>;
 }

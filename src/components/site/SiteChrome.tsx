@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Box } from "lucide-react";
 import { TOPICS } from "@/content";
 import { DISCLAIMER, REVIEWED, SITE_NAME } from "@/content/site";
 import { SearchDialog } from "./SearchDialog";
@@ -38,6 +38,7 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
+          <Link to="/studio" className="hidden items-center gap-1.5 rounded-md border border-primary-foreground/25 px-3 py-2 text-sm text-primary-foreground/85 hover:bg-primary-foreground/10 xl:inline-flex"><Box className="size-4" /> 3D Studio</Link>
           <SearchDialog />
           <button
             type="button"
@@ -69,6 +70,9 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link to="/studio" onClick={() => setOpen(false)} className="block py-3.5 text-primary-foreground/80">3D Studio</Link>
+            </li>
             <li>
               <Link to="/menbeler" onClick={() => setOpen(false)} className="block py-3.5 text-primary-foreground/80">
                 Mənbələr və hüquqi qeyd
@@ -115,6 +119,9 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link to="/investisiya" hash="layihe-tehlili" className="hover:text-olive-bright">NPV və IRR hesablaması</Link>
+              </li>
+              <li>
+                <Link to="/studio" className="hover:text-olive-bright">3D Studio</Link>
               </li>
               <li>
                 <Link to="/menbeler" className="hover:text-olive-bright">Mənbələr və hüquqi qeyd</Link>

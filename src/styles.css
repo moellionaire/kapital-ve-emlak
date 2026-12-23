@@ -223,3 +223,44 @@
     animation: none;
   }
 }
+
+
+/* 3D Studio workspace controls */
+.studio-tool,
+.studio-icon,
+.studio-action,
+.studio-danger,
+.studio-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: .45rem;
+  color: #dbe5ec;
+  background: #202c38;
+  padding: .48rem .65rem;
+  font-size: .78rem;
+  line-height: 1.25;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.studio-tool:hover,
+.studio-icon:hover,
+.studio-action:hover,
+.studio-chip:hover { background: #2a3b4b; border-color: rgb(52 211 153 / 55%); }
+.studio-tool-active,
+.studio-chip-active { color: #a7f3d0; border-color: #34d399; background: rgb(16 185 129 / 12%); }
+.studio-icon { width: 2.25rem; height: 2.25rem; padding: 0; }
+.studio-icon:disabled { opacity: .35; cursor: not-allowed; }
+.studio-action { background: #263a42; }
+.studio-danger { color: #fecaca; background: #40252b; border-color: #7f343c; }
+.studio-chip { padding: .35rem .5rem; font-size: .68rem; }
+.studio-select {
+  width: 100%;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: .4rem;
+  background: #0f1720;
+  color: #e2e8f0;
+  padding: .55rem .65rem;
+  font-size: .85rem;
+}

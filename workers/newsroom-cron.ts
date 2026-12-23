@@ -23,7 +23,7 @@ function decode(value: string) {
     .replace(/\s+/g, " ").trim();
 }
 function tag(xml: string, name: string) {
-  const match = xml.match(new RegExp("<" + name + "(?:\s[^>]*)?>([\s\S]*?)</" + name + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
   return match?.[1] ? decode(match[1]) : "";
 }
 function linkOf(xml: string) {

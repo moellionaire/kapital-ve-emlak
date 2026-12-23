@@ -114,6 +114,9 @@ export default {
   },
   async fetch(request: Request, env: Env) {
     if (request.method !== "POST") return new Response("MILYONCHU newsroom scheduler is active.", { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (!env.NEWS_CRON_TOKEN) return new Response("NEWS_CRON_TOKEN is not configured.", { status: 503 });
+    const supplied = request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "");
+    if (!supplied || supplied !== env.NEWS_CRON_TOKEN) return new Response("Unauthorized", { status: 401 });
     const result = await publishBatch(env);
     return Response.json(result);
   },

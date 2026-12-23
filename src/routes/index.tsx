@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass, Cpu } from "lucide-react";
+import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 
@@ -21,6 +21,9 @@ const features = [
   { eyebrow: "02 / DAŞINMAZ ƏMLAK", title: "Yaxşı əmlak rəqəmlərlə başlayır.", copy: "Lokasiya, alış qiyməti, təmir və kirayə gəlirini bir investisiya kimi qiymətləndirin.", cta: "Əmlaka bax", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
   { eyebrow: "03 / İNVESTİSİYA", title: "Kapitalınızı düşünülmüş şəkildə yönəldin.", copy: "Risk, gəlirlilik, NPV və IRR göstəricilərini sadə dildə anlayın.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
   { eyebrow: "04 / ŞİRKƏT", title: "Bir ideyanı dayanıqlı biznes modelinə çevirin.", copy: "Daşınmaz əmlak, idarəçilik və xidmətləri vahid sistemdə planlaşdırın.", cta: "Biznes modelini öyrən", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "05 / INVESTOR", title: "Kapitalınızı araşdırma ilə idarə edin.", copy: "Şəxsi investisiya izləmə siyahısı, şirkət təhlili və texnologiya trendləri.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "06 / NEWSROOM", title: "Bazarın və texnologiyanın nəbzini tutun.", copy: "Maliyyə xəbərləri, şirkət hesabatları və elmi-texnoloji yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1495020689067-958852a7765e?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "07 / DESIGN & PROPERTY", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell modeli.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
 function Index() {

@@ -1,4 +1,5 @@
 name: Verify project
+# CI gate: production build and automated tests.
 on:
   push:
     branches: ["main"]

@@ -152,17 +152,16 @@ function RootComponent() {
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, [pathname]);
-  const isStudio = false;
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <div key={pathname} className="page-transition"><Outlet /></div> breaks all child routes. */}
       <div className="flex min-h-screen flex-col">
-        {!isStudio && <SiteHeader />}
+        <SiteHeader />
         <main className="flex-1">
           <Outlet />
         </main>
-        {!isStudio && <SiteFooter />}
+        <SiteFooter />
       </div>
     </QueryClientProvider>
   );

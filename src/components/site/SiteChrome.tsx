@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { TOPICS } from "@/content";
-import { DISCLAIMER, REVIEWED, SITE_NAME } from "@/content/site";
+import { REVIEWED, SITE_NAME } from "@/content/site";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { SearchDialog } from "./SearchDialog";
 
@@ -55,6 +55,6 @@ export function SiteFooter() {
       <div><span className="footer-label">{t("explore")}</span>{TOPICS.map((topic,index)=>{const keys=["mortgage","property","investing","company"] as const;return <Link key={topic.path} to={topic.path}>{t(keys[index] ?? "home")}</Link>;})}{EXTRA_NAV.map(item=><Link key={item.path} to={item.path}>{t(item.key)}</Link>)}</div>
       <div><span className="footer-label">{t("tools")}</span><Link to="/ipoteka" hash="kalkulyator">{t("mortgageCalc")}</Link><Link to="/dasinmaz-emlak" hash="kalkulyator">{t("rentalYield")}</Link><Link to="/investisiya" hash="layihe-tehlili">{t("projectAnalysis")}</Link><Link to="/memarliq">{t("renovationCalc")}</Link><Link to="/xeberler">{t("newsroom")}</Link><Link to="/menbeler">{t("sources")}</Link></div>
     </div>
-    <div className="footer-legal"><span>© {new Date().getFullYear()} {SITE_NAME}</span><span>{t("reviewed")}: {REVIEWED}</span><p>{DISCLAIMER}</p></div>
+    <div className="footer-legal"><span>© {new Date().getFullYear()} {SITE_NAME}</span><span>{t("reviewed")}: {REVIEWED}</span><p>{t("disclaimerText")}</p></div>
   </footer>;
 }

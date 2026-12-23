@@ -75,6 +75,7 @@ async function generate(env: Env, story: Story): Promise<Draft | null> {
       { role: "system", content: "Sən MILYONCHU adlı Azərbaycan dilli maliyyə və texnologiya nəşrinin redaktorusan. Yalnız verilmiş RSS məlumatındakı yoxlanıla bilən faktlardan istifadə et. Heç bir rəqəm, sitat, səbəb, proqnoz, şəxs və ya hadisə uydurma. Mənbə xülasəsi yetərsizdirsə, JSON əvəzinə yalnız INSUFFICIENT yaz. Məqaləni Azərbaycan dilində öz sözlərinlə yaz, mənbə mətnini tərcümə edib köçürmə. Mətndə fakt, kontekst və oxucu üçün əhəmiyyəti ayır. İnvestisiya tövsiyəsi vermə. category sahəsi yalnız bu dəyərlərdən biri olmalıdır: Maliyyə və bazarlar, Süni intellekt, Texnologiya və çiplər, Enerji və infrastruktur, Daşınmaz əmlak, Elm və kosmos. Cavabı yalnız JSON qaytar: {title,summary,body,category}. body 3-5 qısa abzas, təxminən 250-400 söz; sonda ayrıca 'Qeyd: Bu material məlumatlandırma məqsədi daşıyır və investisiya məsləhəti deyil.' cümləsi olsun." },
       { role: "user", content: JSON.stringify({ source: story.source, sourceCategory: story.category, sourceTitle: story.title, sourceSummary: story.summary, publishedAt: story.publishedAt }) },
     ],
+    response_format: { type: "json_object" },
     temperature: 0.25,
     max_tokens: 1200,
   }) as { response?: string };

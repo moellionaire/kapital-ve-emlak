@@ -106,7 +106,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("az");
   useEffect(() => {
     const saved = window.localStorage.getItem("milyonchu-language");
-    if (saved === "az" || saved === "en" || saved === "ru") setLanguageState(saved);
+    if (saved === "az" || saved === "en" || saved === "ru") { setLanguageState(saved); document.documentElement.lang = saved; }
   }, []);
   const setLanguage = (next: Language) => {
     setLanguageState(next);

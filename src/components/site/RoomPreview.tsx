@@ -9,7 +9,7 @@ function Room({ wall, floor, warm }: { wall: string; floor: string; warm: boolea
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.02,0]} receiveShadow><planeGeometry args={[8,7]}/><meshStandardMaterial color={floor} roughness={0.82}/></mesh>
     <mesh position={[0,1.55,-3.45]} receiveShadow><boxGeometry args={[8,3.1,.16]}/><meshStandardMaterial color={wall} roughness={0.9}/></mesh>
     <mesh position={[-3.95,1.55,0]} rotation={[0,Math.PI/2,0]}><boxGeometry args={[7,3.1,.16]}/><meshStandardMaterial color={wall} roughness={0.9}/></mesh>
-    <mesh position={[1.7,1.55,-3.34]}><boxGeometry args={[2.1,1.55,.04]}/><meshStandardMaterial color="#8eb7c4" emissive="#426b7a" emissiveIntensity={warm?.18:.05}/></mesh>
+    <mesh position={[1.7,1.55,-3.34]}><boxGeometry args={[2.1,1.55,.04]}/><meshStandardMaterial color="#8eb7c4" emissive="#426b7a" emissiveIntensity={warm ? 0.18 : 0.05}/></mesh>
     <mesh position={[1.7,1.55,-3.29]}><boxGeometry args={[.07,1.7,.08]}/><meshStandardMaterial color="#f4f0e8"/></mesh>
     <mesh position={[1.7,1.55,-3.27]}><boxGeometry args={[2.2,.07,.08]}/><meshStandardMaterial color="#f4f0e8"/></mesh>
     <mesh position={[-.8,.38,-1.2]} castShadow><boxGeometry args={[2.4,.55,.95]}/><meshStandardMaterial color="#788779" roughness={.95}/></mesh>

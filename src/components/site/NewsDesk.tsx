@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { LockKeyhole, Send, RefreshCw, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
@@ -35,7 +35,7 @@ export function NewsDesk() {
   };
   useEffect(() => { void load(); }, []);
 
-  const publish = async (event: React.FormEvent) => {
+  const publish = async (event: FormEvent) => {
     event.preventDefault();
     setStatus("");
     try {

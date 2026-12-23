@@ -68,7 +68,7 @@ function makeArticle(story: Story, id: string) {
   ].join("\n\n");
   return {
     id, title: story.title.slice(0, 180), summary: excerpt.slice(0, 420), body,
-    url: story.url, source: "RSS xəbər lenti", sourceName: story.source,
+    url: story.url, source: story.source, sourceName: story.source,
     category: story.category, image: story.image || "",
     author: "MILYONCHU Xəbər lenti", publishedAt: new Date().toISOString(),
     originalPublishedAt: story.publishedAt, language: "source",

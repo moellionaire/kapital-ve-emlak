@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
+import { useLanguage } from "@/lib/i18n";
 
 const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İpoteka, daşınmaz əmlak, investisiya və biznes qərarlarını anlamaq və hesablamaq üçün interaktiv platforma.";
@@ -26,15 +27,15 @@ const features = [
   { eyebrow: "07 / DESIGN & PROPERTY", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell modeli.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
-function Index() {
+function Index() {\n  const { t } = useLanguage();
   return <div className="home-showcase">
     <section className="home-hero">
       <img src={hero.url} alt="Bakı sahilində müasir şəhər mənzərəsi" fetchPriority="high" />
       <div className="home-hero-shade" />
       <div className="home-hero-content">
         <span className="hero-eyebrow">MILYONCHU / AZƏRBAYCAN</span>
-        <h1>Gələcəyinizi<br/><em>hesablayın.</em></h1>
-        <p>Əmlakdan kapitala. Daha aydın qərarlar, daha güclü gələcək.</p>
+        <h1>{t("homeTitle")}</h1>
+        <p>{t("homeSubtitle")}</p>
         <div className="hero-actions">
           <Link to="/ipoteka" hash="kalkulyator" className="pill-button pill-primary">İpotekanızı hesablayın <ArrowRight size={17}/></Link>
           <a href="#keshf-et" className="pill-button pill-glass">Platformanı kəşf edin</a>
@@ -45,8 +46,8 @@ function Index() {
 
     <section className="intro-strip">
       <p className="section-eyebrow">BİLGİDƏN QƏRARA</p>
-      <h2>Pulunuzu, əmlakınızı və<br className="desktop-break"/> ideyalarınızı daha yaxşı anlayın.</h2>
-      <p>Sadəcə oxumaq üçün deyil. Müqayisə etmək, hesablamaq və düzgün suallar vermək üçün yaradılıb.</p>
+      <h2>{t("introTitle")}</h2>
+      <p>{t("introText")}</p>
     </section>
 
     <section id="keshf-et" className="feature-stack">

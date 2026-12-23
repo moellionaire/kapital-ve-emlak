@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, BarChart3, Cpu, Database, Globe2, Layers3, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Cpu, Database, Globe2, Layers3, ShieldCheck } from "lucide-react";
 
 const holdings = [
   { ticker: "AAPL", group: "Texnologiya və platformalar" }, { ticker: "GOOGL", group: "Texnologiya və platformalar" }, { ticker: "META", group: "Texnologiya və platformalar" }, { ticker: "MSFT", group: "Texnologiya və platformalar" }, { ticker: "IBM", group: "Texnologiya və platformalar" }, { ticker: "TTWO", group: "Texnologiya və platformalar" },

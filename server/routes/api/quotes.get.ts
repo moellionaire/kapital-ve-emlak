@@ -1,6 +1,6 @@
 import { defineEventHandler, getQuery, setHeader } from "h3";
 
-const FALLBACK_TICKERS = ["AAPL","AMAT","AMD","ASML","AVGO","CRWD","EQIX","ETN","GLW","GOOGL","IBM","INTC","IREN","LITE","META","MRVL","MSFT","MU","MP","NVDA","O","TSM","TTWO","VRT","VOO"];
+const FALLBACK_TICKERS = ["AAPL","AMAT","AMD","ANT","ASML","AVGO","CRWD","EQIX","ETN","GLW","GOOGL","IBM","INTC","IREN","LITE","META","MRVL","MSFT","MU","MP","NVDA","O","SPCX","TSM","TTWO","VRT","VOO"];
 
 export default defineEventHandler(async (event) => {
   const raw = String(getQuery(event).symbols ?? FALLBACK_TICKERS.join(","));

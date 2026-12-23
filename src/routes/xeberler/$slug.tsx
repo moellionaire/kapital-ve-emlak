@@ -52,7 +52,7 @@ function ArticlePage() {
           <div className="my-9 h-px bg-[#e8ebef]"/>
           <div className="space-y-6 text-[16px] leading-8 text-[#343d49]">{paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
           <div className="mt-10 rounded-2xl bg-[#f3f6fa] p-5 text-sm leading-6 text-[#687385]">
-            {az ? "Redaksi qeydi: Məqalə açıq RSS məlumatları əsasında süni intellektlə hazırlanıb. Məlumatı ilkin mənbə ilə yoxlamağınız tövsiyə olunur." : ru ? "Примечание редакции: материал подготовлен ИИ на основе открытых RSS-данных. Рекомендуем сверять сведения с первоисточником." : "Editorial note: This AI-assisted report is based on public RSS information. Please verify details against the original source."}
+            {az ? "Redaksi qeydi: Bu səhifə açıq RSS lentindən götürülmüş başlıq və qısa mənbə xülasəsini göstərir. Mətn MILYONCHU tərəfindən yazılmış və ya tərcümə edilmiş məqalə deyil. Tam məlumat üçün ilkin mənbəyə keçin." : ru ? "Примечание редакции: на странице показаны заголовок и краткий фрагмент из открытой RSS-ленты. Это не авторская статья и не перевод MILYONCHU. Полная информация доступна в первоисточнике." : "Editorial note: This page displays a headline and a short excerpt from a public RSS feed. It is not an original MILYONCHU article or translation. Follow the original source for full coverage."}
             {article.url && <a href={article.url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 font-semibold text-[#1769c2]">{az ? "İlkin mənbə" : ru ? "Первоисточник" : "Original source"}<ArrowUpRight size={15}/></a>}
           </div>
         </div>

@@ -71,7 +71,7 @@ export function TopicPage({ topic }: { topic: Topic }) {
 
         <div className="min-w-0 space-y-14">
           {topic.sections.map((section, i) => (
-            <section key={section.id} id={section.id} className="scroll-mt-32 lg:scroll-mt-24">
+            <section key={section.id} id={section.id} className="reveal-on-scroll scroll-mt-32 lg:scroll-mt-24">
               <p className="kicker text-olive">{String(i + 1).padStart(2, "0")}</p>
               <h2 className="mt-2 text-3xl font-semibold sm:text-[2.1rem]">{section.title}</h2>
               <div className="mt-6 space-y-6">

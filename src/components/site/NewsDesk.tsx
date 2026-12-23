@@ -95,12 +95,12 @@ export function NewsDesk() {
     return articles.filter((article) => {
       const categoryText = `${article.category} ${article.source}`.toLocaleLowerCase();
       const matchCategory = selectedCategory === "All" || (
-        selectedCategory === "Finance & markets" ? /finance|market|business|econom|stock|invest/i.test(categoryText) :
+        selectedCategory === "Finance & markets" ? /finance|market|business|econom|stock|invest|maliyyə|bazar|iqtisad/i.test(categoryText) :
         selectedCategory === "Artificial intelligence" ? /artificial intelligence|\bai\b/i.test(categoryText) :
-        selectedCategory === "Technology & chips" ? /technology|semiconductor|chip|tech/i.test(categoryText) :
-        selectedCategory === "Energy & infrastructure" ? /energy|infrastructure|data cent/i.test(categoryText) :
-        selectedCategory === "Real estate" ? /real estate|property|housing/i.test(categoryText) :
-        /science|space|research/i.test(categoryText)
+        selectedCategory === "Technology & chips" ? /technology|semiconductor|chip|tech|texnologiya|çip/i.test(categoryText) :
+        selectedCategory === "Energy & infrastructure" ? /energy|infrastructure|data cent|enerji|infrastruktur/i.test(categoryText) :
+        selectedCategory === "Real estate" ? /real estate|property|housing|daşınmaz|əmlak/i.test(categoryText) :
+        /science|space|research|elm|kosmos/i.test(categoryText)
       );
       const matchSearch = !query || `${article.title} ${article.summary ?? ""} ${article.source}`.toLocaleLowerCase().includes(query);
       return matchCategory && matchSearch;

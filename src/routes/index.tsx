@@ -74,7 +74,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="bolmeler" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
+      <section id="bolmeler" className="reveal-on-scroll mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
         <p className="kicker text-olive">Dörd əsas mövzu</p>
         <h2 className="mt-2 max-w-2xl text-3xl font-semibold sm:text-4xl">Hər bölmə alt mövzular, cədvəllər və suallarla</h2>
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
@@ -115,7 +115,7 @@ function Index() {
         </ul>
       </section>
 
-      <section className="border-y border-border bg-secondary">
+      <section className="reveal-on-scroll border-y border-border bg-secondary">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <p className="kicker text-olive">İnteraktiv alətlər</p>
           <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Rəqəmi dəyişin – nəticə dərhal yenilənir</h2>
@@ -136,7 +136,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <section className="reveal-on-scroll mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div>
             <p className="kicker text-olive">Yanaşmamız</p>

@@ -6,9 +6,9 @@ import { DISCLAIMER, REVIEWED, SITE_NAME } from "@/content/site";
 import { SearchDialog } from "./SearchDialog";
 
 function Logo() {
-  return <Link to="/" className="brand-mark" aria-label="Kapital və Əmlak ana səhifə">
-    <span className="brand-symbol">K<span>.</span></span>
-    <span className="brand-name">KAPİTAL <i>VƏ</i> ƏMLAK</span>
+  return <Link to="/" className="brand-mark" aria-label="MILYONCHU ana səhifə">
+    <span className="brand-symbol">M<span>.</span></span>
+    <span className="brand-name">MILYONCHU</span>
   </Link>;
 }
 export function SiteHeader() {
@@ -26,7 +26,7 @@ export function SiteHeader() {
 }
 export function SiteFooter() {
   return <footer className="site-footer">
-    <div className="footer-main"><div><Logo/><p>Kapital, daşınmaz əmlak və biznes qərarları üçün müstəqil bilik və hesablama platforması.</p></div>
+    <div className="footer-main"><div><Logo/><p>Maliyyə, investisiya, daşınmaz əmlak və biznes mövzularında inkişaf edən müstəqil platforma.</p></div>
       <div><span className="footer-label">KƏŞF EDİN</span>{TOPICS.map(t=><Link key={t.path} to={t.path}>{t.title}</Link>)}</div>
       <div><span className="footer-label">ALƏTLƏR</span><Link to="/ipoteka" hash="kalkulyator">İpoteka kalkulyatoru</Link><Link to="/dasinmaz-emlak" hash="kalkulyator">Kirayə gəlirliliyi</Link><Link to="/investisiya" hash="layihe-tehlili">NPV / IRR analizi</Link><Link to="/menbeler">Mənbələr və hüquqi qeyd</Link></div>
     </div>

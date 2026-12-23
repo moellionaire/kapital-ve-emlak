@@ -1,7 +1,7 @@
-name: Verify project (final pass)
+name: Verify project
 on:
   push:
-    branches: ["main", "feature/complete-3d-studio"]
+    branches: ["main"]
   pull_request:
     branches: ["main"]
 permissions:

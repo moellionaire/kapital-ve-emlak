@@ -5,6 +5,7 @@ import { TOPICS } from "@/content";
 import { REVIEWED } from "@/content/site";
 import type { Topic } from "@/content/types";
 import { BlockView } from "./Blocks";
+import { TopicVisual } from "./TopicVisual";
 
 export function TopicPage({ topic }: { topic: Topic }) {
   const toc = [...topic.sections.map((s) => ({ id: s.id, title: s.title })), { id: "faq", title: "Tez-tez verilən suallar" }];
@@ -30,6 +31,8 @@ export function TopicPage({ topic }: { topic: Topic }) {
           />
         </div>
       </header>
+
+      <TopicVisual topic={topic} />
 
       <nav
         aria-label="Alt mövzular"

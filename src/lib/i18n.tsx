@@ -33,7 +33,7 @@ const messages: Record<Language, Dictionary> = {
     sourceStatus:"Mənbə yoxlanışı və redaksiya təsdiqi prinsipi",
     marketPlatforms:"Texnologiya və platformalar", chips:"Yarımkeçiricilər və AI",
     infrastructure:"Kibertəhlükəsizlik və infrastruktur", otherAssets:"Digər aktivlər",
-    etf:"ETF", verify:"İzləmə siyahısı / dəqiqləşdirilməli",
+    etf:"ETF", verify:"İzləmə siyahısı / dəqiqləşdirilməli", aiCompanies:"AI şirkətləri", spaceTech:"Kosmik texnologiyalar", featuredCompanies:"ŞİRKƏTLƏRİN İCMALI",
   },
   en: {
     home:"Home", homeTitle:"Calculate your future.", homeSubtitle:"From property to capital. Clearer decisions, a stronger future.", introTitle:"Understand your money, property and ideas better.", introText:"Built not just for reading, but for comparing, calculating and asking better questions.", mortgage:"Mortgage", property:"Real Estate", investing:"Investing", company:"Business",
@@ -64,7 +64,7 @@ const messages: Record<Language, Dictionary> = {
     sourceStatus:"Source verification and editorial review",
     marketPlatforms:"Technology and platforms", chips:"Semiconductors and AI",
     infrastructure:"Cybersecurity and infrastructure", otherAssets:"Other assets",
-    etf:"ETF", verify:"Watchlist / verification needed",
+    etf:"ETF", verify:"Watchlist / verification needed", aiCompanies:"AI companies", spaceTech:"Space technology", featuredCompanies:"COMPANY OVERVIEW",
   },
   ru: {
     home:"Главная", homeTitle:"Рассчитайте своё будущее.", homeSubtitle:"От недвижимости к капиталу. Более ясные решения, более сильное будущее.", introTitle:"Лучше понимайте свои деньги, недвижимость и идеи.", introText:"Платформа создана не только для чтения, но и для сравнения, расчётов и правильных вопросов.", mortgage:"Ипотека", property:"Недвижимость", investing:"Инвестиции", company:"Бизнес",
@@ -95,7 +95,7 @@ const messages: Record<Language, Dictionary> = {
     sourceStatus:"Проверка источников и редакционное подтверждение",
     marketPlatforms:"Технологии и платформы", chips:"Полупроводники и ИИ",
     infrastructure:"Кибербезопасность и инфраструктура", otherAssets:"Другие активы",
-    etf:"ETF", verify:"Список наблюдения / требуется проверка",
+    etf:"ETF", verify:"Список наблюдения / требуется проверка", aiCompanies:"Компании в сфере ИИ", spaceTech:"Космические технологии", featuredCompanies:"ОБЗОР КОМПАНИЙ",
   },
 };
 

@@ -31,8 +31,8 @@ export function NewsDesk() {
       refresh:"İndi yenilə", protected:"Panel yalnız redaktor açarı ilə açılır. Açar Cloudflare-də NEWS_ADMIN_TOKEN kimi saxlanılır.",
       published:"Məqalə uğurla dərc edildi.", error:"Dərc etmək mümkün olmadı. Cloudflare KV və NEWS_ADMIN_TOKEN sazlamalarını yoxla.",
       read:"Ətraflı oxu", noKey:"Dərc sistemi hələ aktivləşdirilməyib.", all:"Hamısı", updated:"Son yenilənmə",
-      auto:"Avtomatik yenilənmə aktivdir · 5 dəqiqədən bir", search:"Xəbərlərdə axtar…", results:"xəbər",
-      source:"Mənbə", open:"Orijinal xəbərə keç", live:"CANLI XƏBƏR LENTİ", noResults:"Axtarışa uyğun xəbər tapılmadı.",
+      auto:"Sayt lenti 5 dəqiqədən bir yoxlanır · yeni RSS xəbərləri 4 saatdan bir idxal olunur", search:"Xəbərlərdə axtar…", results:"xəbər",
+      source:"Mənbə", open:"Orijinal xəbərə keç", live:"CANLI RSS XƏBƏR LENTİ", noResults:"Axtarışa uyğun xəbər tapılmadı.",
       categories:["Maliyyə və bazarlar","Süni intellekt","Texnologiya və çiplər","Enerji və infrastruktur","Daşınmaz əmlak","Elm və kosmos"]
     },
     en: {
@@ -42,7 +42,7 @@ export function NewsDesk() {
       protected:"The desk requires an editor key stored in Cloudflare as NEWS_ADMIN_TOKEN.",
       published:"Article published successfully.", error:"Could not publish. Check the Cloudflare KV and NEWS_ADMIN_TOKEN configuration.",
       read:"Read more", noKey:"Publishing is not configured yet.", all:"All", updated:"Last updated",
-      refresh:"Refresh now", auto:"Automatic refresh is on · every 5 minutes", search:"Search headlines…", results:"stories",
+      refresh:"Refresh now", auto:"Feed checked every 5 minutes · new RSS stories imported every 4 hours", search:"Search headlines…", results:"stories",
       source:"Source", open:"Open original story", live:"LIVE NEWS FEED", noResults:"No stories match your search.",
       categories:["Finance & markets","Artificial intelligence","Technology & chips","Energy & infrastructure","Real estate","Science & space"]
     },
@@ -53,7 +53,7 @@ export function NewsDesk() {
       protected:"Для доступа нужен ключ редактора, сохранённый в Cloudflare как NEWS_ADMIN_TOKEN.",
       published:"Статья успешно опубликована.", error:"Не удалось опубликовать. Проверьте Cloudflare KV и NEWS_ADMIN_TOKEN.",
       read:"Подробнее", noKey:"Публикация пока не настроена.", all:"Все", updated:"Последнее обновление",
-      refresh:"Обновить сейчас", auto:"Автообновление включено · каждые 5 минут", search:"Поиск новостей…", results:"новостей",
+      refresh:"Обновить сейчас", auto:"Лента проверяется каждые 5 минут · новые RSS-новости импортируются каждые 4 часа", search:"Поиск новостей…", results:"новостей",
       source:"Источник", open:"Открыть оригинал", live:"ЛЕНТА НОВОСТЕЙ", noResults:"По вашему запросу ничего не найдено.",
       categories:["Финансы и рынки","Искусственный интеллект","Технологии и чипы","Энергетика и инфраструктура","Недвижимость","Наука и космос"]
     },

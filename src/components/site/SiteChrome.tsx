@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Box } from "lucide-react";
 import { TOPICS } from "@/content";
 import { DISCLAIMER, REVIEWED, SITE_NAME } from "@/content/site";
 import { SearchDialog } from "./SearchDialog";

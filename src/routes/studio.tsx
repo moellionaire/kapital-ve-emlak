@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { Environment, Grid, OrbitControls, TransformControls } from "@react-three/drei";
 import * as THREE from "three";
 import {
-  ArrowLeft, Box, Camera, Copy, Download, Eye, FileUp, Grid3X3, Home,
-  ImageDown, Layers3, Move3D, Redo2, RotateCw, Save, Search, Trash2,
-  Undo2, ZoomIn, ZoomOut
+  ArrowLeft, Box, Camera, Copy, Download, Eye, FileUp, Grid3X3,
+  ImageDown, Layers3, Move3D, Redo2, RotateCw, Search, Trash2, Undo2, ZoomIn
 } from "lucide-react";
 import { CATALOG_LIST, CATEGORIES, type CatalogItem, type Part, type Slot } from "@/studio/catalog";
 import type { Env, Item, Mat, Project, Shell, ShellType, Vec3 } from "@/studio/types";
@@ -246,7 +245,7 @@ function StudioPage() {
             </> : <div className="rounded-lg border border-dashed border-white/15 p-5 text-center text-sm text-slate-400"><Layers3 className="mx-auto mb-2 size-7 opacity-50"/>Səhnədə obyekt seçin və ya soldakı kitabxanadan əlavə edin.</div>}
           </div> : <div className="space-y-5 p-4">
             <div><h2 className="mb-3 text-sm font-semibold">Səhnə tipi</h2><div className="grid grid-cols-2 gap-2">{([{type:"room",label:"Otaq"},{type:"facade",label:"Fasad"},{type:"yard",label:"Həyət"},{type:"commercial",label:"Kommersiya"}] as const).map((s) => <button key={s.type} onClick={() => changeShell(s.type)} className={`rounded-md border px-3 py-2 text-sm ${project.shell.type === s.type ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-white/10 bg-[#202c38]"}`}>{s.label}</button>)}</div></div>
-            <div><h2 className="mb-2 text-sm font-semibold">Ölçülər (metr)</h2><div className="grid grid-cols-2 gap-2"><Field label="En" type="number" value={String(project.shell.width)} onChange={(v) => commit({ ...project, shell: { ...project.shell, width: clamp(Number(v), 2, 80) } as Shell })}/><Field label="Dərinlik" type="number" value={String(project.shell.depth)} onChange={(v) => commit({ ...project, shell: { ...project.shell, depth: clamp(Number(v), 2, 80) } as Shell })}/>{("height" in project.shell) && <Field label="Hündürlük" type="number" value={String(project.shell.height)} onChange={(v) => commit({ ...project, shell: { ...project.shell, height: clamp(Number(v), 2, 12) } as Shell })/>}</div></div>
+            <div><h2 className="mb-2 text-sm font-semibold">Ölçülər (metr)</h2><div className="grid grid-cols-2 gap-2"><Field label="En" type="number" value={String(project.shell.width)} onChange={(v) => commit({ ...project, shell: { ...project.shell, width: clamp(Number(v), 2, 80) } as Shell })}/><Field label="Dərinlik" type="number" value={String(project.shell.depth)} onChange={(v) => commit({ ...project, shell: { ...project.shell, depth: clamp(Number(v), 2, 80) } as Shell })}/>{("height" in project.shell) && <Field label="Hündürlük" type="number" value={String(project.shell.height)} onChange={(v) => commit({ ...project, shell: { ...project.shell, height: clamp(Number(v), 2, 12) } as Shell })} />}</div></div>
             <div><h2 className="mb-2 text-sm font-semibold">Mühit və işıq</h2><label className="mb-1 block text-xs text-slate-400">Mühit</label><select value={project.env.sky} onChange={(e) => commit({ ...project, env: { ...project.env, sky: e.target.value as Env["sky"] } })} className="studio-select"><option value="studio">Studia</option><option value="day">Gündüz</option><option value="night">Gecə</option></select><label className="mb-1 mt-3 block text-xs text-slate-400">Günəş gücü: {project.env.sunStrength.toFixed(1)}</label><input type="range" min="0" max="5" step="0.1" value={project.env.sunStrength} onChange={(e) => commit({ ...project, env: { ...project.env, sunStrength: Number(e.target.value) } })} className="w-full accent-emerald-400"/><label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.env.shadows} onChange={(e) => commit({ ...project, env: { ...project.env, shadows: e.target.checked } })}/> Kölgələr</label></div>
             <div className="rounded-lg bg-[#202c38] p-3"><div className="text-xs text-slate-400">Hesablanan sahə</div><div className="mt-1 text-2xl font-semibold">{formatNumber(project.shell.width * project.shell.depth, 2)} m²</div><div className="mt-1 text-xs text-slate-400">Təxmini daxili döşəmə sahəsi</div></div>
             <button onClick={() => { const shot = { id: uid(), name: `Kamera ${project.shots.length + 1}`, position: [9, 7, 10] as Vec3, target: [0, 1, 0] as Vec3 }; commit({ ...project, shots: [...project.shots, shot] }); }} className="studio-action w-full justify-center"><Camera size={15}/> Kamera nöqtəsi əlavə et</button>
@@ -265,7 +264,7 @@ function VectorFields({ values, onChange, step = 0.1 }: { values: Vec3; onChange
 }
 
 function CameraController({ preset, shellHeight }: { preset: "perspective" | "top" | "front"; shellHeight: number }) {
-  const { camera } = useThreeSafe();
+  const { camera } = useThree();
   useEffect(() => {
     if (preset === "top") camera.position.set(0, Math.max(12, shellHeight * 2.2), 0.01);
     else if (preset === "front") camera.position.set(0, Math.max(2.5, shellHeight * 0.65), 14);
@@ -274,16 +273,7 @@ function CameraController({ preset, shellHeight }: { preset: "perspective" | "to
   }, [camera, preset, shellHeight]);
   return null;
 }
-function useThreeSafe() {
-  // Kept as a tiny wrapper so the scene camera controller remains isolated from the editor UI.
-  return requireThree();
-}
-function requireThree() {
-  return useThree();
-}
-
 function SceneShell({ shell, showCeiling }: { shell: Shell; showCeiling: boolean }) {
-  const roomLike = shell.type === "room" || shell.type === "commercial";
   const height = shell.type === "room" || shell.type === "commercial" ? shell.height : shell.type === "facade" ? shell.floors * shell.floorHeight : 0.15;
   const floorColor = shell.type === "room" ? shell.floor.color : shell.type === "commercial" ? shell.floor.color : shell.type === "yard" ? shell.paving.color : "#9c9c98";
   const wallColor = shell.type === "room" ? shell.walls.color : shell.type === "commercial" ? shell.walls.color : shell.type === "facade" ? shell.wall.color : "#b7b4ad";

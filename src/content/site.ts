@@ -1,4 +1,4 @@
-export const SITE_NAME = "Kapital və Əmlak";
+export const SITE_NAME = "MILYONCHU";
 export const REVIEWED = "22 dekabr 2026";
 
 export const DISCLAIMER =

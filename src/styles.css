@@ -474,3 +474,26 @@ a,button { transition:color .28s var(--motion-ease),background-color .28s var(--
   html { scroll-behavior:auto; }
   *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Homepage hero: unified image treatment and reliable text contrast */
+.home-hero { background:#17201d; }
+.home-hero > img { object-position:center 54%; }
+.home-hero-shade {
+  background:
+    linear-gradient(90deg, rgba(10,17,16,.78) 0%, rgba(10,17,16,.56) 38%, rgba(10,17,16,.12) 78%),
+    linear-gradient(0deg, rgba(10,17,16,.48), rgba(10,17,16,.04) 68%);
+}
+.home-hero-content { color:#fff; }
+.home-hero h1 { color:#fff; text-shadow:0 2px 24px rgba(0,0,0,.18); }
+.home-hero h1 em { color:#f1eadb; font-style:normal; }
+.home-hero-content > p { color:rgba(255,255,255,.9); text-shadow:0 1px 12px rgba(0,0,0,.2); }
+.hero-eyebrow { color:rgba(255,255,255,.86); }
+.pill-glass { color:#fff; border-color:rgba(255,255,255,.62); background:rgba(255,255,255,.12); }
+.pill-glass:hover { color:#fff; background:rgba(255,255,255,.22); }
+.hero-index { color:rgba(255,255,255,.76); }
+@media(max-width:680px) {
+  .home-hero-shade {
+    background:linear-gradient(90deg,rgba(10,17,16,.58),rgba(10,17,16,.2)),linear-gradient(0deg,rgba(10,17,16,.68),rgba(10,17,16,.08) 75%);
+  }
+}

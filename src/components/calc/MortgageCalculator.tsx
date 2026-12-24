@@ -2,9 +2,12 @@ import { useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { mortgageSummary } from "@/lib/finance";
 import { formatAzn, formatPct } from "@/lib/format";
+import { useLocalizedContent } from "@/lib/useLocalizedContent";
 import { BigStat, CalcShell, FieldGrid, NumberField, StatRow } from "./parts";
 
+const labelsAz = { title:"İpoteka kalkulyatoru", intro:"Öz rəqəmlərinizi daxil edin. Nəticə dərhal yenilənir. Başlanğıc dəyərlər nümunədir, bank təklifi deyil.", price:"Əmlakın qiyməti", down:"İlkin ödəniş", rate:"İllik faiz", years:"Müddət", extras:"Əlavə aylıq xərclər", oneOff:"Birdəfəlik xərclər", payment:"Aylıq kredit ödənişi", loan:"Kredit məbləği", interest:"Ümumi faiz", repayment:"Ümumi geri ödəniş", upfront:"İlkin xərclər", totalCost:"Mənzilin ümumi dəyəri" };
 export function MortgageCalculator() {
+  const labels = useLocalizedContent(labelsAz);
   const [price, setPrice] = useState(150000);
   const [downPct, setDownPct] = useState(20);
   const [rate, setRate] = useState(8);
@@ -25,23 +28,23 @@ export function MortgageCalculator() {
 
   return (
     <CalcShell
-      title="İpoteka kalkulyatoru"
-      intro="Öz rəqəmlərinizi daxil edin – nəticə dərhal yenilənir. Başlanğıc dəyərlər yalnız nümunədir, heç bir bankın təklifi deyil."
+      title={labels.title}
+      intro={labels.intro}
       footnote="Hesablama annuitet düsturuna əsaslanır. Bankın ödəniş cədvəli faizin hesablanma qaydasına, komissiya və sığortaya görə fərqlənə bilər. Faiz və limitləri rəsmi mənbədən yoxlayın."
       inputs={
         <>
-          <NumberField id="m-price" label="Əmlakın qiyməti" value={price} onChange={setPrice} suffix="₼" />
+          <NumberField id="m-price" label={labels.price} value={price} onChange={setPrice} suffix="₼" />
           <FieldGrid>
             <NumberField
               id="m-down-amount"
-              label="İlkin ödəniş (məbləğ)"
+              label={labels.down}
               value={downPayment}
               onChange={(v) => setDownPct(price > 0 ? Math.min(100, (v / price) * 100) : 0)}
               suffix="₼"
             />
             <NumberField
               id="m-down-pct"
-              label="İlkin ödəniş (faiz)"
+              label={labels.down}
               value={downPct}
               onChange={setDownPct}
               suffix="%"
@@ -57,8 +60,8 @@ export function MortgageCalculator() {
             onValueChange={(v) => setDownPct(v[0] ?? 0)}
           />
           <FieldGrid>
-            <NumberField id="m-rate" label="İllik faiz" value={rate} onChange={setRate} suffix="%" max={100} />
-            <NumberField id="m-years" label="Müddət" value={years} onChange={setYears} suffix="il" max={40} />
+            <NumberField id="m-rate" label={labels.rate} value={rate} onChange={setRate} suffix="%" max={100} />
+            <NumberField id="m-years" label={labels.years} value={years} onChange={setYears} suffix="il" max={40} />
           </FieldGrid>
           <Slider
             aria-label="Müddət (il)"
@@ -71,7 +74,7 @@ export function MortgageCalculator() {
           <FieldGrid>
             <NumberField
               id="m-extras"
-              label="Əlavə aylıq xərclər"
+              label={labels.extras}
               value={extras}
               onChange={setExtras}
               suffix="₼"
@@ -79,7 +82,7 @@ export function MortgageCalculator() {
             />
             <NumberField
               id="m-oneoff"
-              label="Birdəfəlik xərclər"
+              label={labels.oneOff}
               value={oneOff}
               onChange={setOneOff}
               suffix="₼"
@@ -91,17 +94,17 @@ export function MortgageCalculator() {
       results={
         <>
           <BigStat
-            label="Aylıq kredit ödənişi"
+            label={labels.payment}
             value={formatAzn(r.payment)}
             sub={`Əlavə xərclərlə birlikdə: ${formatAzn(r.monthlyTotal)} / ay`}
           />
           <dl className="mt-6">
-            <StatRow label="Kredit məbləği" value={formatAzn(r.loan)} testId="m-loan" />
-            <StatRow label="Ümumi faiz" value={formatAzn(r.totalInterest)} testId="m-interest" />
-            <StatRow label="Ümumi geri ödəniş (əsas borc + faiz)" value={formatAzn(r.totalRepayment)} strong />
-            <StatRow label="İlkin xərclər (ilkin ödəniş + birdəfəlik)" value={formatAzn(r.upfront)} strong />
+            <StatRow label={labels.loan} value={formatAzn(r.loan)} testId="m-loan" />
+            <StatRow label={labels.interest} value={formatAzn(r.totalInterest)} testId="m-interest" />
+            <StatRow label={labels.repayment} value={formatAzn(r.totalRepayment)} strong />
+            <StatRow label={labels.upfront} value={formatAzn(r.upfront)} strong />
             <StatRow label={`Müddət üzrə əlavə xərclər (${r.months} ay)`} value={formatAzn(r.totalExtras)} />
-            <StatRow label="Mənzilin sizə ümumi başa gəlməsi" value={formatAzn(r.totalCost)} />
+            <StatRow label={labels.totalCost} value={formatAzn(r.totalCost)} />
           </dl>
           <div className="mt-6">
             <div className="flex h-2.5 overflow-hidden rounded-full bg-primary-foreground/15">

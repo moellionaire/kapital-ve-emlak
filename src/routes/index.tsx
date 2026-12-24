@@ -3,6 +3,7 @@ import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspap
 import hero from "@/assets/hero.jpg.asset.json";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 import { useLanguage } from "@/lib/i18n";
+import { useLocalizedContent } from "@/lib/useLocalizedContent";
 
 const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İpoteka, daşınmaz əmlak, investisiya və biznes qərarlarını anlamaq və hesablamaq üçün interaktiv platforma.";
@@ -27,8 +28,18 @@ const features = [
   { eyebrow: "07 / DESIGN & PROPERTY", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell modeli.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
+const homeCopy = {
+  heroCta: "İpotekanızı hesablayın", explore: "Platformanı kəşf edin", index: "BİLİK / HESABLAMA / QƏRAR",
+  introEyebrow: "BİLGİDƏN QƏRARA", calculatorEyebrow: "{copy.calculatorEyebrow}",
+  calcTitle: "Rəqəmləri dəyişin. Nəticəni görün.", calcText: "{copy.calcText}",
+  toolsEyebrow: "{copy.toolsEyebrow}", toolsTitle: "Qərar vermək üçün lazım olanlar.",
+  tool1: "{copy.tool1}", tool2: "{copy.tool2}", tool3: "{copy.tool3}", tool4: "{copy.tool4}",
+  endnote: "{copy.endnote}"
+};
 function Index() {
   const { t } = useLanguage();
+  const copy = useLocalizedContent(homeCopy);
+  const localizedFeatures = useLocalizedContent(features);
   return <div className="home-showcase">
     <section className="home-hero">
       <img src={hero.url} alt="Bakı sahilində müasir şəhər mənzərəsi" fetchPriority="high" />
@@ -38,21 +49,21 @@ function Index() {
         <h1>{t("homeTitle")}</h1>
         <p>{t("homeSubtitle")}</p>
         <div className="hero-actions">
-          <Link to="/ipoteka" hash="kalkulyator" className="pill-button pill-primary">İpotekanızı hesablayın <ArrowRight size={17}/></Link>
-          <a href="#keshf-et" className="pill-button pill-glass">Platformanı kəşf edin</a>
+          <Link to="/ipoteka" hash="kalkulyator" className="pill-button pill-primary">{copy.heroCta} <ArrowRight size={17}/></Link>
+          <a href="#keshf-et" className="pill-button pill-glass">{copy.explore}</a>
         </div>
       </div>
-      <span className="hero-index">01 — 07&nbsp;&nbsp; BİLİK / HESABLAMA / QƏRAR</span>
+      <span className="hero-index">01 — 07&nbsp;&nbsp; {copy.index}</span>
     </section>
 
     <section className="intro-strip">
-      <p className="section-eyebrow">BİLGİDƏN QƏRARA</p>
+      <p className="section-eyebrow">{copy.introEyebrow}</p>
       <h2>{t("introTitle")}</h2>
       <p>{t("introText")}</p>
     </section>
 
     <section id="keshf-et" className="feature-stack">
-      {features.map((f, i) => {
+      {localizedFeatures.map((f, i) => {
         const Icon = featureIcons[i]!;
         return <article key={f.to} className={`feature-panel feature-${f.tone}`}>
           <div className="feature-copy">
@@ -73,14 +84,14 @@ function Index() {
     <section className="calculator-stage">
       <div className="calculator-heading">
         <span className="section-eyebrow">CANLI HESABLAMA / 01</span>
-        <h2>Rəqəmləri dəyişin.<br/><em>Nəticəni görün.</em></h2>
+        <h2>{copy.calcTitle}</h2>
         <p>İlkin ödəniş, faiz və müddəti daxil edin. Kalkulyator nəticəni sizin üçün yeniləsin.</p>
       </div>
       <div className="calculator-surface"><MortgageCalculator /></div>
     </section>
 
     <section className="quick-tools">
-      <div><span className="section-eyebrow">ALƏTLƏR VƏ İMKANLAR</span><h2>Qərar vermək üçün<br/>lazım olanlar.</h2></div>
+      <div><span className="section-eyebrow">ALƏTLƏR VƏ İMKANLAR</span><h2>{copy.toolsTitle}</h2></div>
       <div className="tool-links">
         <Link to="/ipoteka" hash="muqayise"><span>01</span> Bank təkliflərini müqayisə et <ArrowRight/></Link>
         <Link to="/dasinmaz-emlak" hash="kalkulyator"><span>02</span> Kirayə gəlirliliyini hesabla <ArrowRight/></Link>

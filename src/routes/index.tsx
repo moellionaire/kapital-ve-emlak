@@ -51,7 +51,7 @@ function Index() {
           <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
         </div>
       </div>
-      <span className="hero-index">◈&nbsp;&nbsp; {copy.index}</span>
+      <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
     </section>
 
     <section className="intro-strip">

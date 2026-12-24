@@ -1,12 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesCombined, CircleHelp, Cpu, FileText, Landmark, Lightbulb, ShieldCheck, Wallet } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TOPICS } from "@/content";
 import { REVIEWED } from "@/content/site";
 import type { Topic } from "@/content/types";
 import { BlockView } from "./Blocks";
+
+const SECTION_ICONS = [ChartNoAxesCombined, Landmark, Wallet, Building2, BriefcaseBusiness, Cpu, FileText, ShieldCheck, Lightbulb];
+function SectionIcon({ index, className = "" }: { index: number; className?: string }) { const Icon = SECTION_ICONS[index % SECTION_ICONS.length] ?? CircleHelp; return <Icon aria-hidden="true" className={className} size={16} strokeWidth={1.7}/>; }
 
 const LABELS = {
   az: { topics:"mövzu", updated:"Yenilənib", discover:"Mövzuları kəşf et", inThis:"BU BÖLMƏDƏ", overview:"Böyük qərarları", overview2:"kiçik addımlara", overview3:"bölün.", overviewText:"Mövzunu seçin, əsas anlayışları öyrənin və lazım olan yerdə interaktiv hesablamalardan istifadə edin.", subtopics:"Alt mövzular", guide:"ƏTRAFLI BƏLƏDÇİ", key:"Bilməli olduğunuz əsas məqamlar.", faq:"Tez-tez verilən suallar", faqTitle:"Ən çox verilən suallar.", checked:"Məlumatı yoxlayın", checkedText:"Rəqəmlər nümunə xarakterlidir. Faiz, limit, vergi və hüquqi tələblər dəyişə bilər. Məzmun", sources:"Rəsmi mənbələr və hüquqi qeyd", next:"DAVAM EDİN", discoverOther:"Digər mövzuları da kəşf edin." },
@@ -49,14 +52,14 @@ export function TopicPage({ topic }: { topic: Topic }) {
       <p>{labels.overviewText}</p>
     </section>
     <nav id="movzular" aria-label={labels.subtopics} className="topic-chapters">
-      {current.sections.map((section,index)=><a key={section.id} href={`#${section.id}`}><span>{String(index+1).padStart(2,"0")}</span><strong>{section.title}</strong><ArrowRight size={16}/></a>)}
-      <a href="#faq"><span>↗</span><strong>{labels.faq}</strong><ArrowRight size={16}/></a>
+      {current.sections.map((section,index)=><a key={section.id} href={`#${section.id}`}><span className="topic-chapter-icon"><SectionIcon index={index}/></span><strong>{section.title}</strong><ArrowRight size={16}/></a>)}
+      <a href="#faq"><span className="topic-chapter-icon"><CircleHelp size={16}/></span><strong>{labels.faq}</strong><ArrowRight size={16}/></a>
     </nav>
     <div className="topic-body">
       <div className="topic-body-heading"><span className="section-eyebrow">{labels.guide}</span><h2>{labels.key}</h2></div>
       <div className="topic-article">
         {current.sections.map((section,index)=><section key={section.id} id={section.id} className="topic-section">
-          <div className="topic-section-number">{String(index+1).padStart(2,"0")}</div>
+          <div className="topic-section-number"><SectionIcon index={index}/></div>
           <div><h2>{section.title}</h2><div className="mt-6 space-y-6">{section.blocks.map((block,j)=><BlockView key={`${section.id}-${j}`} block={block} id={`${section.id}-${j}`}/>)}</div></div>
         </section>)}
         <section id="faq" className="topic-faq"><span className="section-eyebrow">FAQ</span><h2>{labels.faqTitle}</h2>
@@ -65,6 +68,6 @@ export function TopicPage({ topic }: { topic: Topic }) {
         <section className="topic-source-note"><BookOpen/><div><strong>{labels.checked}</strong><p>{labels.checkedText} {REVIEWED}.</p><Link to="/menbeler">{labels.sources} <ArrowRight size={15}/></Link></div></section>
       </div>
     </div>
-    <section className="topic-next"><span className="section-eyebrow">{labels.next}</span><h2>{labels.discoverOther}</h2><div>{others.map(item=><Link key={item.path} to={item.path}><span>{item.number}</span><strong>{item.title}</strong><p>{item.short}</p><ArrowRight/></Link>)}</div></section>
+    <section className="topic-next"><span className="section-eyebrow">{labels.next}</span><h2>{labels.discoverOther}</h2><div>{others.map(item=><Link key={item.path} to={item.path}><span className="topic-chapter-icon"><SectionIcon index={others.indexOf(item)}/></span><strong>{item.title}</strong><p>{item.short}</p><ArrowRight/></Link>)}</div></section>
   </article>;
 }

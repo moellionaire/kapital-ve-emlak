@@ -13,7 +13,6 @@ const PRIMARY_NAV = [
   { path: "/memarliq", key: "architecture", number: "05" },
   { path: "/investor", key: "investor", number: "06" },
   { path: "/kalkulyatorlar", key: "calculators", number: "07" },
-  { path: "/ipoteka", key: "mortgage", number: "08" },
 ] as const;
 
 function Logo() {
@@ -53,7 +52,7 @@ export function SiteFooter() {
   return <footer className="site-footer">
     <div className="footer-main"><div><Logo/><p>{t("footerIntro")}</p></div>
       <div><span className="footer-label">{t("explore")}</span>{PRIMARY_NAV.map(item=><Link key={item.path} to={item.path}>{t(item.key)}</Link>)}</div>
-      <div><span className="footer-label">{t("tools")}</span><Link to="/kalkulyatorlar">{t("calculators")}</Link><Link to="/ipoteka" hash="kalkulyator">{t("mortgageCalc")}</Link><Link to="/dasinmaz-emlak" hash="kalkulyator">{t("rentalYield")}</Link><Link to="/investisiya" hash="layihe-tehlili">{t("projectAnalysis")}</Link><Link to="/memarliq">{t("renovationCalc")}</Link><Link to="/xeberler">{t("newsroom")}</Link><Link to="/menbeler">{t("sources")}</Link></div>
+      <div><span className="footer-label">{t("tools")}</span><Link to="/kalkulyatorlar">{t("calculators")}</Link><Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator">{t("mortgageCalc")}</Link><Link to="/dasinmaz-emlak" hash="kalkulyator">{t("rentalYield")}</Link><Link to="/investisiya" hash="layihe-tehlili">{t("projectAnalysis")}</Link><Link to="/memarliq">{t("renovationCalc")}</Link><Link to="/xeberler">{t("newsroom")}</Link><Link to="/menbeler">{t("sources")}</Link></div>
     </div>
     <div className="footer-legal"><span>© {new Date().getFullYear()} {SITE_NAME}</span><span>{t("reviewed")}: {REVIEWED}</span><p>{t("disclaimerText")}</p></div>
   </footer>;

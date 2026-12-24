@@ -31,7 +31,7 @@ function cleanXml(value: string) {
     .replace(/\s+/g, " ").trim();
 }
 function readTag(xml: string, name: string) {
-  const match = xml.match(new RegExp("<" + name + "(?:\s[^>]*)?>([\s\\S]*?)</" + name + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\s[^>]*)?>([\s\S]*?)</" + name + ">", "i"));
   return match?.[1] ? cleanXml(match[1]) : "";
 }
 function readLink(xml: string) {
@@ -65,7 +65,7 @@ async function readFeed(feed: Feed): Promise<Article[]> {
       const summary = readTag(item, "description") || readTag(item, "summary") || readTag(item, "content:encoded");
       const rawDate = readTag(item, "pubDate") || readTag(item, "published") || readTag(item, "updated");
       const parsedDate = Date.parse(rawDate);
-      if (!title || !url || !summary || !/^https?:\/\//i.test(url)) return [];
+      if (!title || !url || !/^https?:\/\//i.test(url)) return [];
       const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*url=["']([^"']+)["']/i)?.[1];
       return [{
         id: slug(title) + "-" + index + "-" + slug(feed.name),

@@ -1,14 +1,7 @@
 type Feed = { name: string; category: string; url: string };
 type Article = {
-  id: string;
-  title: string;
-  summary: string;
-  url: string;
-  source: string;
-  category: string;
-  publishedAt: string;
-  image?: string;
-  author: string;
+  id: string; title: string; summary: string; url: string; source: string;
+  category: string; publishedAt: string; image?: string; author: string;
 };
 
 const FEEDS: Feed[] = [
@@ -25,27 +18,26 @@ const FEEDS: Feed[] = [
 
 function decode(value: string): string {
   return value
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 function tag(xml: string, name: string): string {
-  const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&");
-  const match = xml.match(new RegExp("<" + escaped + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + escaped + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
   return match?.[1] ? decode(match[1]) : "";
 }
 function getUrl(item: string): string {
   const textLink = tag(item, "link");
-  if (/^https?:\\/\\//i.test(textLink)) return textLink;
-  const href = item.match(/<link\\b[^>]*href=["']([^"']+)["']/i)?.[1];
+  if (/^https?:\/\//i.test(textLink)) return textLink;
+  const href = item.match(/<link\b[^>]*href=["']([^"']+)["']/i)?.[1];
   if (href) return href;
-  return item.match(/<guid\\b[^>]*isPermaLink=["']true["'][^>]*>([\\s\\S]*?)<\\/guid>/i)?.[1]?.trim() ?? "";
+  return item.match(/<guid\b[^>]*>([\s\S]*?)<\/guid>/i)?.[1]?.trim() ?? "";
 }
 function slug(value: string): string {
-  return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "news";
 }
 async function readFeed(feed: Feed): Promise<Article[]> {
@@ -56,25 +48,21 @@ async function readFeed(feed: Feed): Promise<Article[]> {
     });
     if (!response.ok) return [];
     const xml = await response.text();
-    const items = xml.match(/<(?:item|entry)(?:\\s[^>]*)?>[\\s\\S]*?<\\/(?:item|entry)>/gi) ?? [];
+    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
     return items.slice(0, 15).flatMap((item, index): Article[] => {
       const title = tag(item, "title");
       const url = getUrl(item);
-      if (!title || !/^https?:\\/\\//i.test(url)) return [];
+      if (!title || !/^https?:\/\//i.test(url)) return [];
       const summary = tag(item, "description") || tag(item, "summary") || tag(item, "content:encoded");
       const date = tag(item, "pubDate") || tag(item, "published") || tag(item, "updated");
       const parsed = Date.parse(date);
-      const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*url=["']([^"']+)["']/i)?.[1];
+      const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*url=["']([^"']+)["']/i)?.[1];
       return [{
         id: slug(title) + "-" + index + "-" + slug(feed.name),
-        title: title.replace(/\\s+-\\s+[^-]+$/, "").slice(0, 180),
-        summary: summary.slice(0, 400),
-        url,
-        source: feed.name,
-        category: feed.category,
+        title: title.replace(/\s+-\s+[^-]+$/, "").slice(0, 180),
+        summary: summary.slice(0, 400), url, source: feed.name, category: feed.category,
         publishedAt: Number.isNaN(parsed) ? new Date().toISOString() : new Date(parsed).toISOString(),
-        ...(image ? { image } : {}),
-        author: feed.name,
+        ...(image ? { image } : {}), author: feed.name,
       }];
     });
   } catch {
@@ -86,26 +74,19 @@ export const onRequestGet = async ({ request }: { request: Request }) => {
   const results = await Promise.all(FEEDS.map(readFeed));
   const seen = new Set<string>();
   const articles = results.flat().filter((article) => {
-    const key = article.url.split("?")[0].replace(/\\/$/, "").toLowerCase();
+    const key = article.url.split("?")[0].replace(/\/$/, "").toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-
   const params = new URL(request.url).searchParams;
   const limit = Math.max(1, Math.min(50, Number(params.get("limit")) || 40));
   return Response.json({
-    articles: articles.slice(0, limit),
-    publishingEnabled: false,
-    autoPublishingConfigured: false,
-    newsroomMode: "cloudflare-pages-rss",
-    sourcesChecked: FEEDS.length,
-    articlesFound: articles.length,
+    articles: articles.slice(0, limit), publishingEnabled: false,
+    autoPublishingConfigured: false, newsroomMode: "cloudflare-pages-rss",
+    sourcesChecked: FEEDS.length, articlesFound: articles.length,
     refreshedAt: new Date().toISOString(),
   }, {
-    headers: {
-      "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120",
-      "Access-Control-Allow-Origin": "*",
-    },
+    headers: { "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120" },
   });
 };

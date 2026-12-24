@@ -277,8 +277,8 @@ export const emlak: Topic = {
         },
       ],
     },
+    ...ipoteka.sections.map((section) => ({ ...section, id: `ipoteka-${section.id}`, title: `İpoteka / ${section.title}` })),
   ],
-  sections: [...[], ...ipoteka.sections.map((section) => ({ ...section, id: `ipoteka-${section.id}`, title: `İpoteka / ${section.title}` }))],
   faq: [
     ...ipoteka.faq,
     {

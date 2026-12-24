@@ -1,5 +1,6 @@
 import type { Topic } from "./types";
 import image from "@/assets/emlak.jpg.asset.json";
+import { ipoteka } from "./ipoteka";
 
 export const emlak: Topic = {
   path: "/dasinmaz-emlak",
@@ -277,7 +278,9 @@ export const emlak: Topic = {
       ],
     },
   ],
+  sections: [...[], ...ipoteka.sections.map((section) => ({ ...section, id: `ipoteka-${section.id}`, title: `İpoteka / ${section.title}` }))],
   faq: [
+    ...ipoteka.faq,
     {
       q: "Ümumi gəlirlilik (gross yield) ilə xalis gəlirlilik (net yield) arasında fərq nə qədər ola bilər?",
       a: "Bu, boş qalma, vergi, təmir və idarəetmə xərclərindən asılıdır. Kalkulyatorda öz rəqəmlərinizi daxil etsəniz, hər iki göstəricini yan-yana görəcəksiniz. Qərar üçün əsas xalis göstəricidir.",

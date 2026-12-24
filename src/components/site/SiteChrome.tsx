@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChartNoAxesCombined, BriefcaseBusiness, Newspaper, Building2, DraftingCompass, UserRound, Calculator } from "lucide-react";
 import { REVIEWED, SITE_NAME } from "@/content/site";
 import { useLanguage, type Language } from "@/lib/i18n";
 import { SearchDialog } from "./SearchDialog";
 
 const PRIMARY_NAV = [
-  { path: "/investisiya", key: "investing", number: "01" },
-  { path: "/sirket", key: "company", number: "02" },
-  { path: "/xeberler", key: "news", number: "03" },
-  { path: "/dasinmaz-emlak", key: "property", number: "04" },
-  { path: "/memarliq", key: "architecture", number: "05" },
-  { path: "/investor", key: "investor", number: "06" },
-  { path: "/kalkulyatorlar", key: "calculators", number: "07" },
+  { path: "/investisiya", key: "investing", Icon: ChartNoAxesCombined },
+  { path: "/sirket", key: "company", Icon: BriefcaseBusiness },
+  { path: "/xeberler", key: "news", Icon: Newspaper },
+  { path: "/dasinmaz-emlak", key: "property", Icon: Building2 },
+  { path: "/memarliq", key: "architecture", Icon: DraftingCompass },
+  { path: "/investor", key: "investor", Icon: UserRound },
+  { path: "/kalkulyatorlar", key: "calculators", Icon: Calculator },
 ] as const;
 
 function Logo() {
@@ -43,7 +43,7 @@ export function SiteHeader() {
       </nav>
       <div className="header-actions"><SearchDialog/><LanguageSelect/><button type="button" className="mobile-menu" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?<X/>:<Menu/>}</button></div>
     </div>
-    {open&&<nav className="mobile-nav" aria-label="Mobile navigation">{PRIMARY_NAV.map(item=><Link key={item.path} to={item.path} onClick={()=>setOpen(false)}>{item.number}<span>{t(item.key)}</span></Link>)}<Link to="/menbeler" onClick={()=>setOpen(false)}>{t("sources")}</Link></nav>}
+    {open&&<nav className="mobile-nav" aria-label="Mobile navigation">{PRIMARY_NAV.map(item=><Link key={item.path} to={item.path} onClick={()=>setOpen(false)}><item.Icon size={16} strokeWidth={1.7}/><span>{t(item.key)}</span></Link>)}<Link to="/menbeler" onClick={()=>setOpen(false)}>{t("sources")}</Link></nav>}
   </header>;
 }
 

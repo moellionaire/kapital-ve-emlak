@@ -10,6 +10,7 @@ export function NewsDesk() {
   const { language } = useLanguage();
   const [articles, setArticles] = useState<Article[]>([]);
   const [feedDiagnostics, setFeedDiagnostics] = useState<FeedDiagnostic[]>([]);
+  const [translationFallbacks, setTranslationFallbacks] = useState(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -25,7 +26,7 @@ export function NewsDesk() {
       refresh:"İndi yenilə", protected:"Panel yalnız redaktor açarı ilə açılır. Açar Cloudflare-də NEWS_ADMIN_TOKEN kimi saxlanılır.",
       published:"Məqalə uğurla dərc edildi.", error:"Dərc etmək mümkün olmadı. Cloudflare KV və NEWS_ADMIN_TOKEN sazlamalarını yoxla.",
       read:"Ətraflı oxu", noKey:"Dərc sistemi hələ aktivləşdirilməyib.", all:"Hamısı", updated:"Son yenilənmə",
-      auto:"Xəbərlər hər 5 dəqiqədən bir yenilənir · mənbələrdən yeni materiallar avtomatik yoxlanılır", search:"Xəbərlərdə axtar…", results:"xəbər",
+      auto:"Xəbərlər hər 5 dəqiqədən bir yenilənir · mənbələrdən yeni materiallar avtomatik yoxlanılır", translationWarning:"Bəzi xəbərlərin tərcüməsi hazırda mümkün olmadı. Belə xəbərlər orijinal dildə göstərilir.", search:"Xəbərlərdə axtar…", results:"xəbər",
       source:"Mənbə", open:"Orijinal xəbərə keç", live:"CANLI XƏBƏR LENTİ", noResults:"Axtarışa uyğun xəbər tapılmadı.", unavailable:"Xəbər lenti hazırda əlçatan deyil. Bir az sonra yenidən cəhd edin.",
       categories:["Maliyyə və bazarlar","Süni intellekt","Texnologiya və çiplər","Enerji və infrastruktur","Daşınmaz əmlak","Elm və kosmos"]
     },
@@ -36,7 +37,7 @@ export function NewsDesk() {
       protected:"The desk requires an editor key stored in Cloudflare as NEWS_ADMIN_TOKEN.",
       published:"Article published successfully.", error:"Could not publish. Check the Cloudflare KV and NEWS_ADMIN_TOKEN configuration.",
       read:"Read more", noKey:"Publishing is not configured yet.", all:"All", updated:"Last updated",
-      refresh:"Refresh now", auto:"The feed refreshes every 5 minutes · new stories are checked automatically", search:"Search headlines…", results:"stories",
+      refresh:"Refresh now", auto:"The feed refreshes every 5 minutes · new stories are checked automatically", translationWarning:"Some stories could not be translated right now and are shown in their original language.", search:"Search headlines…", results:"stories",
       source:"Source", open:"Open original story", live:"LIVE NEWS FEED", noResults:"No stories match your search.", unavailable:"The news feed is temporarily unavailable. Please try again shortly.",
       categories:["Finance & markets","Artificial intelligence","Technology & chips","Energy & infrastructure","Real estate","Science & space"]
     },
@@ -47,7 +48,7 @@ export function NewsDesk() {
       protected:"Для доступа нужен ключ редактора, сохранённый в Cloudflare как NEWS_ADMIN_TOKEN.",
       published:"Статья успешно опубликована.", error:"Не удалось опубликовать. Проверьте Cloudflare KV и NEWS_ADMIN_TOKEN.",
       read:"Подробнее", noKey:"Публикация пока не настроена.", all:"Все", updated:"Последнее обновление",
-      refresh:"Обновить сейчас", auto:"Лента обновляется каждые 5 минут · новые публикации автоматически проверяются", search:"Поиск новостей…", results:"новостей",
+      refresh:"Обновить сейчас", auto:"Лента обновляется каждые 5 минут · новые публикации автоматически проверяются", translationWarning:"Некоторые новости не удалось перевести. Они показаны на языке оригинала.", search:"Поиск новостей…", results:"новостей",
       source:"Источник", open:"Открыть оригинал", live:"ЛЕНТА НОВОСТЕЙ", noResults:"По вашему запросу ничего не найдено.", unavailable:"Лента новостей временно недоступна. Повторите попытку позже.",
       categories:["Финансы и рынки","Искусственный интеллект","Технологии и чипы","Энергетика и инфраструктура","Недвижимость","Наука и космос"]
     },
@@ -59,9 +60,10 @@ export function NewsDesk() {
     try {
       const response = await fetch(`/api/news?limit=50&lang=${language}`, { headers: { Accept: "application/json" }, cache: "no-store" });
       if (!response.ok) throw new Error(`News service returned ${response.status}`);
-      const data = await response.json() as { articles?: Article[]; publishingEnabled?: boolean; diagnostics?: FeedDiagnostic[] };
+      const data = await response.json() as { articles?: Article[]; publishingEnabled?: boolean; diagnostics?: FeedDiagnostic[]; translationFallbacks?: number };
       setArticles(data.articles ?? []);
       setFeedDiagnostics(data.diagnostics ?? []);
+      setTranslationFallbacks(data.translationFallbacks ?? 0);
       setLastUpdated(new Date());
     } catch {
       setError(copy.unavailable);
@@ -117,6 +119,7 @@ export function NewsDesk() {
         <button onClick={()=>void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-full border border-[#dfe3e8] px-4 py-2.5 text-sm font-semibold transition hover:border-[#1769c2] disabled:opacity-50"><RefreshCw size={15} className={refreshing?"animate-spin":""}/>{copy.refresh}</button>
       </div>
     </div>
+    {translationFallbacks > 0 && <p className="mt-4 text-xs text-amber-700">{copy.translationWarning}</p>}
     <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex flex-wrap gap-2">{["All","Finance & markets","Artificial intelligence","Technology & chips","Energy & infrastructure","Real estate","Science & space"].map((key,index)=><button key={key} onClick={()=>setSelectedCategory(key)} className={`rounded-full px-4 py-2 text-xs font-semibold transition ${selectedCategory===key?"bg-[#101b2b] text-white":"bg-[#f0f2f5] text-[#555] hover:bg-[#e5e9ef]"}`}>{index===0?copy.all:copy.categories[index-1]}</button>)}</div>
       <label className="flex min-w-[230px] items-center gap-2 rounded-full border border-[#e1e4e8] bg-white px-4 py-2.5"><Search size={16} className="text-[#92969d]"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={copy.search} className="w-full bg-transparent text-sm outline-none"/></label>

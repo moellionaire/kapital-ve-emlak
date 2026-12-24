@@ -39,7 +39,7 @@ function cleanXml(value: string) {
     .replace(/\s+/g, " ").trim();
 }
 function readTag(xml: string, name: string) {
-  const match = xml.match(new RegExp("<" + name + "(?:\s[^>]*)?>([\s\S]*?)</" + name + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
   return match?.[1] ? cleanXml(match[1]) : "";
 }
 function readLink(xml: string) {

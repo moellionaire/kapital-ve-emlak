@@ -28,11 +28,11 @@ const FEEDS: Feed[] = [
 function clean(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ").trim();
 }
 function tag(xml: string, name: string) {
-  const match = xml.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">", "i"));
+  const match = xml.match(new RegExp("<" + name + "(?:\s[^>]*)?>([\s\\S]*?)</" + name + ">", "i"));
   return match?.[1] ? clean(match[1]) : "";
 }
 function link(xml: string) {
@@ -53,7 +53,7 @@ async function fetchFeed(feed: Feed): Promise<Article[]> {
     });
     if (!response.ok) return [];
     const contentType = response.headers.get("content-type") ?? "";
-    const charset = contentType.match(/charset=([^;\\s]+)/i)?.[1]?.replace(/["']/g, "") || "utf-8";
+    const charset = contentType.match(/charset=([^;\s]+)/i)?.[1]?.replace(/["']/g, "") || "utf-8";
     const bytes = await response.arrayBuffer();
     let xml: string;
     try { xml = new TextDecoder(charset).decode(bytes); }
@@ -83,8 +83,8 @@ function decodeEntities(value: string) {
   return value
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 }
 async function translateText(value: string, target: string): Promise<string> {
   if (!value || target === "en") return value;
@@ -122,7 +122,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const articles = feeds.flat().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const rawLanguage = Array.isArray(req.query?.lang) ? req.query?.lang[0] : req.query?.lang;
   const target = rawLanguage === "en" || rawLanguage === "ru" ? rawLanguage : "az";
-  const localized = await Promise.all(articles.slice(0, 50).map(async (article) => ({
+  const localized = await Promise.all(articles.slice(0, 30).map(async (article) => ({
     ...article,
     title: await translateText(article.title, target),
     summary: await translateText(article.summary, target),

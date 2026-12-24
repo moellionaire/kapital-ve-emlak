@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
 
 const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
-const DESCRIPTION = "İpoteka, daşınmaz əmlak, investisiya və biznes qərarlarını anlamaq və hesablamaq üçün interaktiv platforma.";
+const DESCRIPTION = "İnvestisiya, maliyyə, texnologiya, biznes və daşınmaz əmlak haqqında müstəqil araşdırma və bilik platforması.";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -17,21 +17,21 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const featureIcons = [House, Building2, ChartNoAxesCombined, ShieldCheck, ChartNoAxesCombined, Newspaper, DraftingCompass];
+const featureIcons = [ChartNoAxesCombined, Newspaper, Building2, House, DraftingCompass, ShieldCheck, ChartNoAxesCombined];
 const features = [
-  { eyebrow: "01 / İPOTEKA", title: "Evin dəyərini yox, qərarın tam xərcini görün.", copy: "Aylıq ödənişdən əlavə komissiya, sığorta və ümumi geri ödənişi də hesablayın.", cta: "İpotekanı araşdır", to: "/ipoteka", image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "02 / DAŞINMAZ ƏMLAK", title: "Yaxşı əmlak rəqəmlərlə başlayır.", copy: "Lokasiya, alış qiyməti, təmir və kirayə gəlirini bir investisiya kimi qiymətləndirin.", cta: "Əmlaka bax", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "03 / İNVESTİSİYA", title: "Kapitalınızı düşünülmüş şəkildə yönəldin.", copy: "Risk, gəlirlilik, NPV və IRR göstəricilərini sadə dildə anlayın.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "04 / ŞİRKƏT", title: "Bir ideyanı dayanıqlı biznes modelinə çevirin.", copy: "Daşınmaz əmlak, idarəçilik və xidmətləri vahid sistemdə planlaşdırın.", cta: "Biznes modelini öyrən", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "05 / INVESTOR", title: "Kapitalınızı araşdırma ilə idarə edin.", copy: "Şəxsi investisiya izləmə siyahısı, şirkət təhlili və texnologiya trendləri.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "06 / NEWSROOM", title: "Bazarın və texnologiyanın nəbzini tutun.", copy: "Maliyyə xəbərləri, şirkət hesabatları və elmi-texnoloji yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1495020689067-958852a7765e?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "07 / DESIGN & PROPERTY", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell modeli.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "01 / İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "02 / TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "03 / BİZNES", title: "İdeyanı işləyən biznesə çevir.", copy: "Biznes modelləri, şirkətlərin idarə edilməsi, maliyyə planlaması və dayanıqlı inkişaf.", cta: "Biznes bölməsinə keç", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "04 / DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "05 / MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "06 / İPOTEKA & FƏRDİ MALİYYƏ", title: "Böyük qərarları rəqəmlərlə yoxla.", copy: "İpoteka şərtləri, aylıq ödəniş, ümumi xərc və şəxsi büdcə üçün praktik hesablamalar.", cta: "İpoteka alətlərinə bax", to: "/ipoteka", image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "07 / ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
 const homeCopy = {
-  heroCta: "İpotekanızı hesablayın", explore: "Platformanı kəşf edin", index: "BİLİK / HESABLAMA / QƏRAR",
-  introEyebrow: "BİLGİDƏN QƏRARA", calculatorEyebrow: "CANLI HESABLAMA / 01",
-  calcTitle: "Rəqəmləri dəyişin. Nəticəni görün.", calcText: "İlkin ödəniş, faiz və müddəti daxil edin. Kalkulyator nəticəni sizin üçün yeniləsin.",
+  heroCta: "Platformanı kəşf et", explore: "Son xəbərlərə bax", index: "İNVESTİSİYA / TEXNOLOGİYA / BİZNES",
+  introEyebrow: "BİLGİDƏN QƏRARA", calculatorEyebrow: "PRAKTİK ALƏT / İPOTEKA",
+  calcTitle: "İpoteka qərarını bütün tərəfləri ilə qiymətləndirin.", calcText: "İlkin ödəniş, faiz və müddəti daxil edin. Aylıq ödənişi və ümumi maliyyə yükünü hesablayın.",
   toolsEyebrow: "ALƏTLƏR VƏ İMKANLAR", toolsTitle: "Qərar vermək üçün lazım olanlar.",
   tool1: "Bank təkliflərini müqayisə et", tool2: "Kirayə gəlirliliyini hesabla", tool3: "NPV və IRR analizi apar", tool4: "Mənbələri və qeydləri yoxla",
   endnote: "QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT."
@@ -49,8 +49,8 @@ function Index() {
         <h1>{t("homeTitle")}</h1>
         <p>{t("homeSubtitle")}</p>
         <div className="hero-actions">
-          <Link to="/ipoteka" hash="kalkulyator" className="pill-button pill-primary">{copy.heroCta} <ArrowRight size={17}/></Link>
-          <a href="#keshf-et" className="pill-button pill-glass">{copy.explore}</a>
+          <a href="#keshf-et" className="pill-button pill-primary">{copy.heroCta} <ArrowRight size={17}/></a>
+          <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
         </div>
       </div>
       <span className="hero-index">01 — 07&nbsp;&nbsp; {copy.index}</span>

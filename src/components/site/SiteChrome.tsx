@@ -39,7 +39,7 @@ export function SiteHeader() {
     <div className="site-header-inner">
       <Logo/>
       <nav aria-label="Main navigation" className="desktop-nav">
-        {PRIMARY_NAV.map(item=><Link key={item.path} to={item.path} activeProps={{className:"nav-active"}}>{t(item.key)}</Link>)}
+        {PRIMARY_NAV.map(item=><Link key={item.path} to={item.path} activeProps={{className:"nav-active"}}><item.Icon size={14} strokeWidth={1.7} aria-hidden="true"/><span>{t(item.key)}</span></Link>)}
       </nav>
       <div className="header-actions"><SearchDialog/><LanguageSelect/><button type="button" className="mobile-menu" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?<X/>:<Menu/>}</button></div>
     </div>

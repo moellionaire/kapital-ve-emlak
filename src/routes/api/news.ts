@@ -134,7 +134,7 @@ export const Route = createFileRoute("/api/news")({
         const seen = new Set<string>();
         const articles = results.flat()
           .filter((article) => {
-            const key = article.url.split("?")[0].replace(/\\/$/, "").toLowerCase();
+            const key = article.url.split("?")[0].replace(/\/$/, "").toLowerCase();
             if (seen.has(key)) return false;
             seen.add(key);
             return true;

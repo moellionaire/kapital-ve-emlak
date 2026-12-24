@@ -13,6 +13,51 @@ type KvEnv = {
 };
 type Feed = { name: string; category: string; url: string };
 
+async function translateArticleText(value: string, target: string): Promise<{ text: string; translated: boolean }> {
+  if (!value.trim() || target === "en") return { text: value, translated: true };
+  try {
+    const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+    endpoint.searchParams.set("client", "gtx");
+    endpoint.searchParams.set("sl", "auto");
+    endpoint.searchParams.set("tl", target);
+    endpoint.searchParams.set("dt", "t");
+    endpoint.searchParams.set("q", value.slice(0, 1200));
+    const response = await fetch(endpoint, {
+      headers: { "User-Agent": "Mozilla/5.0 MILYONCHU-Newsroom/1.0" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { text: value, translated: false };
+    const data = await response.json() as unknown[][];
+    const segments = data[0] as unknown[][];
+    const translated = segments.map((part) => typeof part[0] === "string" ? part[0] : "").join("").trim();
+    return translated ? { text: translated, translated: true } : { text: value, translated: false };
+  } catch {
+    return { text: value, translated: false };
+  }
+}
+
+const CATEGORY_LABELS: Record<string, Record<string, string>> = {
+  "Maliyyə və bazarlar": { az: "Maliyyə və bazarlar", en: "Finance & markets", ru: "Финансы и рынки" },
+  "Texnologiya və çiplər": { az: "Texnologiya və çiplər", en: "Technology & chips", ru: "Технологии и микросхемы" },
+  "Daşınmaz əmlak": { az: "Daşınmaz əmlak", en: "Real estate", ru: "Недвижимость" },
+  "Enerji və infrastruktur": { az: "Enerji və infrastruktur", en: "Energy & infrastructure", ru: "Энергетика и инфраструктура" },
+  "Süni intellekt": { az: "Süni intellekt", en: "Artificial intelligence", ru: "Искусственный интеллект" },
+  "Elm və kosmos": { az: "Elm və kosmos", en: "Science & space", ru: "Наука и космос" },
+};
+
+async function translateInBatches<T, R>(
+  items: T[],
+  size: number,
+  translate: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const output: R[] = [];
+  for (let index = 0; index < items.length; index += size) {
+    const batch = items.slice(index, index + size);
+    output.push(...await Promise.all(batch.map(translate)));
+  }
+  return output;
+}
+
 const FEEDS: Feed[] = [
   { name: "CNBC Business", category: "Maliyyə və bazarlar", url: "https://www.cnbc.com/id/10001147/device/rss/rss.html" },
   { name: "CNBC Investing", category: "Maliyyə və bazarlar", url: "https://www.cnbc.com/id/15839069/device/rss/rss.html" },
@@ -108,20 +153,57 @@ export default defineEventHandler(async (event) => {
   }
 
   const mode = kv && articles.length > 0 ? "cloudflare-kv" : "live-rss-fallback";
+  let diagnostics: Array<{ source: string; status: string; articles: number }> = [];
   if (articles.length === 0) {
-    const results = await Promise.all(FEEDS.map(readFeed));
-    articles = results.flat();
+    const results = await Promise.all(FEEDS.map(async (feed) => {
+      const found = await readFeed(feed);
+      return { feed, found };
+    }));
+    diagnostics = results.map(({ feed, found }) => ({
+      source: feed.name,
+      status: found.length ? "ok" : "empty-or-unavailable",
+      articles: found.length,
+    }));
+    articles = results.flatMap(({ found }) => found);
   }
 
-  const limit = Math.max(1, Math.min(50, Number(getQuery(event).limit) || 40));
+  const query = getQuery(event);
+  const requestedLanguage = Array.isArray(query.lang) ? query.lang[0] : query.lang;
+  const target = requestedLanguage === "en" || requestedLanguage === "ru" ? requestedLanguage : "az";
+  const limit = Math.max(1, Math.min(40, Number(query.limit) || 30));
   articles.sort((a, b) => (Date.parse(b.publishedAt || "") || 0) - (Date.parse(a.publishedAt || "") || 0));
+  const page = articles.slice(0, limit);
+
+  const localized = await translateInBatches(page, 8, async (article) => {
+    const combined = [article.title, article.summary || ""].filter(Boolean).join("\\nMILYONCHU_SUMMARY\\n");
+    const result = await translateArticleText(combined, target);
+    const parts = result.text.split("\\nMILYONCHU_SUMMARY\\n");
+    const title = parts[0]?.trim() || article.title;
+    const summary = article.summary ? (parts.slice(1).join("\\nMILYONCHU_SUMMARY\\n").trim() || article.summary) : article.summary;
+    const translated = result.translated && (target === "en" || title !== article.title || /[А-Яа-яƏəİıÖöÜüŞşÇçĞğ]/.test(title));
+    return {
+      ...article,
+      title,
+      summary,
+      category: CATEGORY_LABELS[article.category || ""]?.[target] ?? article.category,
+      language: target,
+      translationStatus: translated ? "translated" : "source-language-fallback",
+    };
+  });
+
+  const translationFallbacks = localized.filter((article) => article.translationStatus !== "translated").length;
   setHeader(event, "Cache-Control", "public, max-age=30, s-maxage=60, stale-while-revalidate=120");
   return {
-    articles: articles.slice(0, limit),
+    articles: localized,
     publishingEnabled: Boolean(kv),
     autoPublishingConfigured: Boolean(kv),
     newsroomMode: mode,
     lastRun,
+    sourcesChecked: FEEDS.length,
+    articlesFound: articles.length,
+    diagnostics,
+    language: target,
+    translationFallbacks,
     refreshedAt: new Date().toISOString(),
   };
 });

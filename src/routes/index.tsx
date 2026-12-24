@@ -30,11 +30,11 @@ const features = [
 
 const homeCopy = {
   heroCta: "İpotekanızı hesablayın", explore: "Platformanı kəşf edin", index: "BİLİK / HESABLAMA / QƏRAR",
-  introEyebrow: "BİLGİDƏN QƏRARA", calculatorEyebrow: "{copy.calculatorEyebrow}",
-  calcTitle: "Rəqəmləri dəyişin. Nəticəni görün.", calcText: "{copy.calcText}",
-  toolsEyebrow: "{copy.toolsEyebrow}", toolsTitle: "Qərar vermək üçün lazım olanlar.",
-  tool1: "{copy.tool1}", tool2: "{copy.tool2}", tool3: "{copy.tool3}", tool4: "{copy.tool4}",
-  endnote: "{copy.endnote}"
+  introEyebrow: "BİLGİDƏN QƏRARA", calculatorEyebrow: "CANLI HESABLAMA / 01",
+  calcTitle: "Rəqəmləri dəyişin. Nəticəni görün.", calcText: "İlkin ödəniş, faiz və müddəti daxil edin. Kalkulyator nəticəni sizin üçün yeniləsin.",
+  toolsEyebrow: "ALƏTLƏR VƏ İMKANLAR", toolsTitle: "Qərar vermək üçün lazım olanlar.",
+  tool1: "Bank təkliflərini müqayisə et", tool2: "Kirayə gəlirliliyini hesabla", tool3: "NPV və IRR analizi apar", tool4: "Mənbələri və qeydləri yoxla",
+  endnote: "QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT."
 };
 function Index() {
   const { t } = useLanguage();
@@ -83,22 +83,22 @@ function Index() {
 
     <section className="calculator-stage">
       <div className="calculator-heading">
-        <span className="section-eyebrow">CANLI HESABLAMA / 01</span>
+        <span className="section-eyebrow">{copy.calculatorEyebrow}</span>
         <h2>{copy.calcTitle}</h2>
-        <p>İlkin ödəniş, faiz və müddəti daxil edin. Kalkulyator nəticəni sizin üçün yeniləsin.</p>
+        <p>{copy.calcText}</p>
       </div>
       <div className="calculator-surface"><MortgageCalculator /></div>
     </section>
 
     <section className="quick-tools">
-      <div><span className="section-eyebrow">ALƏTLƏR VƏ İMKANLAR</span><h2>{copy.toolsTitle}</h2></div>
+      <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>
       <div className="tool-links">
-        <Link to="/ipoteka" hash="muqayise"><span>01</span> Bank təkliflərini müqayisə et <ArrowRight/></Link>
-        <Link to="/dasinmaz-emlak" hash="kalkulyator"><span>02</span> Kirayə gəlirliliyini hesabla <ArrowRight/></Link>
-        <Link to="/investisiya" hash="layihe-tehlili"><span>03</span> NPV və IRR analizi apar <ArrowRight/></Link>
-        <Link to="/menbeler"><span>04</span> Mənbələri və qeydləri yoxla <ArrowRight/></Link>
+        <Link to="/ipoteka" hash="muqayise"><span>01</span> {copy.tool1} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="kalkulyator"><span>02</span> {copy.tool2} <ArrowRight/></Link>
+        <Link to="/investisiya" hash="layihe-tehlili"><span>03</span> {copy.tool3} <ArrowRight/></Link>
+        <Link to="/menbeler"><span>04</span> {copy.tool4} <ArrowRight/></Link>
       </div>
     </section>
-    <footer className="home-endnote"><span>QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT.</span><span>© MILYONCHU</span></footer>
+    <footer className="home-endnote"><span>{copy.endnote}</span><span>© MILYONCHU</span></footer>
   </div>;
 }

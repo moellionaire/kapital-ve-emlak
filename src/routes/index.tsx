@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
-import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
 
@@ -80,19 +79,10 @@ function Index() {
       })}
     </section>
 
-    <section className="calculator-stage">
-      <div className="calculator-heading">
-        <span className="section-eyebrow">{copy.calculatorEyebrow}</span>
-        <h2>{copy.calcTitle}</h2>
-        <p>{copy.calcText}</p>
-      </div>
-      <div className="calculator-surface"><MortgageCalculator /></div>
-    </section>
-
     <section className="quick-tools">
       <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>
       <div className="tool-links">
-        <Link to="/ipoteka" hash="muqayise"><span>01</span> {copy.tool1} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="ipoteka-nedir"><span>01</span> {copy.tool1} <ArrowRight/></Link>
         <Link to="/dasinmaz-emlak" hash="kalkulyator"><span>02</span> {copy.tool2} <ArrowRight/></Link>
         <Link to="/investisiya" hash="layihe-tehlili"><span>03</span> {copy.tool3} <ArrowRight/></Link>
         <Link to="/menbeler"><span>04</span> {copy.tool4} <ArrowRight/></Link>

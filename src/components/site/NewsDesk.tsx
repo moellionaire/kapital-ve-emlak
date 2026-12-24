@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Activity, ArrowUpRight, Clock3, ExternalLink, LockKeyhole, RefreshCw, Search, Send, Wifi } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, ArrowUpRight, Clock3, ExternalLink, RefreshCw, Search } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 type Article = { id: string; title: string; summary?: string; body?: string; url: string; source: string; category: string; publishedAt: string; image?: string; author?: string };
@@ -8,20 +8,12 @@ const REFRESH_MS = 5 * 60 * 1000;
 export function NewsDesk() {
   const { language } = useLanguage();
   const [articles, setArticles] = useState<Article[]>([]);
-  const [publishingEnabled, setPublishingEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [search, setSearch] = useState("");
-  const [token, setToken] = useState("");
-  const [title, setTitle] = useState("");
-  const [summary, setSummary] = useState("");
-  const [body, setBody] = useState("");
-  const [url, setUrl] = useState("");
-  const [category, setCategory] = useState("Markets & finance");
-  const [status, setStatus] = useState("");
 
   const copy = {
     az: {
@@ -67,7 +59,6 @@ export function NewsDesk() {
       if (!response.ok) throw new Error(`News service returned ${response.status}`);
       const data = await response.json() as { articles?: Article[]; publishingEnabled?: boolean };
       setArticles(data.articles ?? []);
-      setPublishingEnabled(Boolean(data.publishingEnabled));
       setLastUpdated(new Date());
     } catch {
       setError(copy.unavailable);
@@ -107,18 +98,6 @@ export function NewsDesk() {
     });
   }, [articles, selectedCategory, search]);
 
-  const publish = async (event: FormEvent) => {
-    event.preventDefault();
-    setStatus("");
-    try {
-      const response = await fetch("/api/news", { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${token}` }, body:JSON.stringify({ title, summary, body, url, category }) });
-      const data = await response.json() as { error?: string };
-      if (!response.ok) throw new Error(data.error || copy.error);
-      setStatus(copy.published); setTitle(""); setSummary(""); setBody(""); setUrl("");
-      await load(true);
-    } catch (error) { setStatus(error instanceof Error ? error.message : copy.error); }
-  };
-
   const dateLabel = (value: string) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
@@ -154,17 +133,6 @@ export function NewsDesk() {
         </div>
         <p className="mt-5 text-xs text-[#92949a]">{filtered.length} {copy.results}</p>
       </div>}
-    <section className="mt-16 rounded-3xl bg-[#101b2b] p-7 text-white md:p-10"><div className="flex items-center gap-3"><LockKeyhole className="text-[#9fc5f4]"/><div><p className="text-xs font-semibold tracking-[.2em] text-[#9fc5f4]">MILYONCHU / ADMIN</p><h2 className="text-2xl font-semibold">{copy.editorial}</h2></div></div>
-      <p className="mt-4 max-w-3xl text-sm leading-6 text-white/65">{copy.protected}</p>{!publishingEnabled&&<p className="mt-3 text-sm text-amber-200">{copy.noKey}</p>}
-      <form onSubmit={publish} className="mt-7 grid gap-4 md:grid-cols-2">
-        <label className="text-sm md:col-span-2">{copy.password}<input type="password" autoComplete="current-password" value={token} onChange={e=>setToken(e.target.value)} required className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"/></label>
-        <label className="text-sm md:col-span-2">{copy.title}<input value={title} onChange={e=>setTitle(e.target.value)} required minLength={8} maxLength={180} className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"/></label>
-        <label className="text-sm md:col-span-2">{copy.summary}<textarea value={summary} onChange={e=>setSummary(e.target.value)} maxLength={500} rows={2} className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"/></label>
-        <label className="text-sm md:col-span-2">{copy.body}<textarea value={body} onChange={e=>setBody(e.target.value)} required minLength={50} maxLength={30000} rows={7} className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"/></label>
-        <label className="text-sm">{copy.category}<input value={category} onChange={e=>setCategory(e.target.value)} className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"/></label>
-        <label className="text-sm">{copy.url}<input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://" className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none"/></label>
-        <div className="md:col-span-2"><button type="submit" disabled={!publishingEnabled||!token||title.length<8||body.length<50} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#101b2b] disabled:cursor-not-allowed disabled:opacity-40"><Send size={16}/>{copy.publish}</button>{status&&<p role="status" className="mt-3 text-sm text-[#cde0fa]">{status}</p>}</div>
-      </form>
-    </section>
+
   </div>;
 }

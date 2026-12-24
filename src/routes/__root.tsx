@@ -136,12 +136,25 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
+    const main = document.querySelector<HTMLElement>("main");
+    if (!main) return;
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nodes = document.querySelectorAll<HTMLElement>(".reveal-on-scroll");
+    const nodes = main.querySelectorAll<HTMLElement>(
+      ":scope > div > section, :scope > div > .feature-stack > .feature-panel, :scope .topic-section, :scope .calculator-surface, :scope .topic-chapters > a, :scope .topic-next > div > a",
+    );
+
+    nodes.forEach((node, index) => {
+      node.classList.add("reveal-on-scroll");
+      node.classList.remove("is-visible");
+      node.style.setProperty("--reveal-delay", `${Math.min(index % 5, 4) * 75}ms`);
+    });
+
     if (reduceMotion || !("IntersectionObserver" in window)) {
       nodes.forEach((node) => node.classList.add("is-visible"));
       return;
     }
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -149,9 +162,22 @@ function RootComponent() {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    }, { threshold: 0.1, rootMargin: "0px 0px -48px 0px" });
+
     nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
+
+    const transition = main.animate(
+      [
+        { opacity: 0.82, transform: "translate3d(0, 9px, 0)" },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      ],
+      { duration: 460, easing: "cubic-bezier(.2,.75,.25,1)" },
+    );
+
+    return () => {
+      observer.disconnect();
+      transition.cancel();
+    };
   }, [pathname]);
 
   return (

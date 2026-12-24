@@ -81,7 +81,7 @@ const CATEGORY_LABELS: Record<string, Record<string, string>> = {
 };
 
 async function translateText(value: string, target: string): Promise<{ text: string; translated: boolean }> {
-  if (!value || target === "en") return { text: value, translated: true };
+  if (!value) return { text: value, translated: true };
   try {
     const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
     endpoint.searchParams.set("client", "gtx");

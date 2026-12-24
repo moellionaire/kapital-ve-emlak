@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen, Building2 } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";

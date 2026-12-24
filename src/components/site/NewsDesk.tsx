@@ -75,7 +75,7 @@ export function NewsDesk() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [language, copy.unavailable]);
 
   useEffect(() => {
     void load();

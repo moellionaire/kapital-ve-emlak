@@ -14,6 +14,14 @@ type Article = {
 };
 
 const FEEDS: Feed[] = [
+  // Google News RSS is used as a resilient live source when individual publisher feeds
+  // block server-side requests or change their feed format.
+  { name: "Google News · Finance", category: "Maliyyə və bazarlar", url: "https://news.google.com/rss/search?q=finance%20stock%20markets%20business&hl=en-US&gl=US&ceid=US:en" },
+  { name: "Google News · AI", category: "Süni intellekt", url: "https://news.google.com/rss/search?q=artificial%20intelligence%20AI&hl=en-US&gl=US&ceid=US:en" },
+  { name: "Google News · Technology", category: "Texnologiya və çiplər", url: "https://news.google.com/rss/search?q=semiconductors%20technology%20chips&hl=en-US&gl=US&ceid=US:en" },
+  { name: "Google News · Energy", category: "Enerji və infrastruktur", url: "https://news.google.com/rss/search?q=energy%20infrastructure%20data%20centers&hl=en-US&gl=US&ceid=US:en" },
+  { name: "Google News · Real Estate", category: "Daşınmaz əmlak", url: "https://news.google.com/rss/search?q=real%20estate%20housing%20property&hl=en-US&gl=US&ceid=US:en" },
+  { name: "Google News · Science", category: "Elm və kosmos", url: "https://news.google.com/rss/search?q=science%20space%20research&hl=en-US&gl=US&ceid=US:en" },
   { name: "CNBC Business", category: "Maliyyə və bazarlar", url: "https://www.cnbc.com/id/10001147/device/rss/rss.html" },
   { name: "CNBC Investing", category: "Maliyyə və bazarlar", url: "https://www.cnbc.com/id/15839069/device/rss/rss.html" },
   { name: "CNBC Technology", category: "Texnologiya və çiplər", url: "https://www.cnbc.com/id/19854910/device/rss/rss.html" },
@@ -123,7 +131,15 @@ export const Route = createFileRoute("/api/news")({
     handlers: {
       GET: async ({ request }) => {
         const results = await Promise.all(FEEDS.map(readFeed));
-        const articles = results.flat().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+        const seen = new Set<string>();
+        const articles = results.flat()
+          .filter((article) => {
+            const key = article.url.split("?")[0].replace(/\\/$/, "").toLowerCase();
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
         const language = new URL(request.url).searchParams.get("lang") || "az";
         const target = language === "en" || language === "ru" ? language : "az";
         const localized = await Promise.all(articles.slice(0, 30).map(async (article) => ({

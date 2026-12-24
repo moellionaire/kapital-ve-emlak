@@ -53,13 +53,13 @@ function slug(value: string) {
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 55) || "news";
 }
-async function readFeed(feed: Feed): Promise<Article[]> {
+async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: string; error?: string }> {
   try {
     const response = await fetch(feed.url, {
       headers: { "User-Agent": "MILYONCHU-Newsroom/1.0", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return [];
+    if (!response.ok) return { articles: [], status: "http-error", error: `HTTP ${response.status}` };
     const contentType = response.headers.get("content-type") ?? "";
     const charset = contentType.match(/charset=([^;\s]+)/i)?.[1]?.replace(/["']/g, "") || "utf-8";
     const bytes = await response.arrayBuffer();
@@ -67,7 +67,7 @@ async function readFeed(feed: Feed): Promise<Article[]> {
     try { xml = new TextDecoder(charset).decode(bytes); }
     catch { xml = new TextDecoder("utf-8").decode(bytes); }
     const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
-    return items.slice(0, 12).flatMap((item, index): Article[] => {
+    const articles = items.slice(0, 12).flatMap((item, index): Article[] => {
       const title = readTag(item, "title");
       const url = readLink(item);
       const summary = readTag(item, "description") || readTag(item, "summary") || readTag(item, "content:encoded");
@@ -87,8 +87,9 @@ async function readFeed(feed: Feed): Promise<Article[]> {
         author: feed.name,
       }];
     });
-  } catch {
-    return [];
+    return { articles, status: articles.length ? "ok" : "empty-feed" };
+  } catch (error) {
+    return { articles: [], status: "fetch-error", error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -131,8 +132,14 @@ export const Route = createFileRoute("/api/news")({
     handlers: {
       GET: async ({ request }) => {
         const results = await Promise.all(FEEDS.map(readFeed));
+        const diagnostics = results.map((result, index) => ({
+          source: FEEDS[index].name,
+          status: result.status,
+          articles: result.articles.length,
+          ...(result.error ? { error: result.error } : {}),
+        }));
         const seen = new Set<string>();
-        const articles = results.flat()
+        const articles = results.flatMap((result) => result.articles)
           .filter((article) => {
             const key = article.url.split("?")[0].replace(/\/$/, "").toLowerCase();
             if (seen.has(key)) return false;
@@ -153,6 +160,9 @@ export const Route = createFileRoute("/api/news")({
         const limit = Math.max(1, Math.min(50, requestedLimit));
         return Response.json({
           articles: localized.slice(0, limit),
+          sourcesChecked: FEEDS.length,
+          articlesFound: articles.length,
+          diagnostics,
           publishingEnabled: false,
           autoPublishingConfigured: false,
           newsroomMode: "live-rss",

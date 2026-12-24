@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
-import { useLanguage } from "@/lib/i18n";
 import { DISCLAIMER, REVIEWED, SOURCES } from "@/content/site";
 
 const TITLE = "Mənbələr və hüquqi qeyd | Kapital və Əmlak";
@@ -24,7 +23,7 @@ export const Route = createFileRoute("/menbeler")({
 
 const sourceLabels = {
   eyebrow:"Dəqiqlik", title:"Mənbələr və hüquqi qeyd",
-  intro:"{labels.intro}",
+  intro:"Saytda cari faiz, limit və vergi dərəcələri qüvvədə olan fakt kimi göstərilmir, çünki onlar dəyişir. Bütün rəqəmlər nümunə hesablamasıdır. Aşağıdakı rəsmi qurumlar aktual məlumatın əsas mənbəyidir.",
   reviewed:"Məzmun son dəfə nəzərdən keçirilib", check:"Nəyi harada yoxlamalı", legal:"Hüquqi qeyd",
   bullets:[
     "Kalkulyatorların nəticələri daxil etdiyiniz rəqəmlərə əsaslanan riyazi hesablamadır; bank təklifi, qiymətləndirmə rəyi və ya proqnoz deyil.",
@@ -34,7 +33,6 @@ const sourceLabels = {
   ]
 };
 function SourcesPage() {
-  const { language } = useLanguage();
   const labels = useLocalizedContent(sourceLabels);
   const sources = useLocalizedContent(SOURCES);
   const disclaimer = useLocalizedContent(DISCLAIMER);
@@ -43,7 +41,7 @@ function SourcesPage() {
       <p className="kicker text-olive">{labels.eyebrow}</p>
       <h1 className="mt-3 text-4xl font-semibold sm:text-5xl">{labels.title}</h1>
       <p className="mt-5 max-w-[68ch] text-lg text-muted-foreground">
-        Saytda cari faiz, limit və vergi dərəcələri qüvvədə olan fakt kimi göstərilmir, çünki onlar dəyişir. Bütün rəqəmlər nümunə hesablamasıdır. Aşağıdakı rəsmi qurumlar aktual məlumatın əsas mənbəyidir.
+        {labels.intro}
       </p>
       <p className="mt-4 text-sm text-muted-foreground">{labels.reviewed}: {REVIEWED}</p>
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass } from "lucide-react";
+import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
@@ -16,14 +16,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const featureIcons = [ChartNoAxesCombined, Newspaper, Building2, House, DraftingCompass, ShieldCheck, ChartNoAxesCombined];
+const featureIcons = [ChartNoAxesCombined, Cpu, BriefcaseBusiness, Building2, DraftingCompass, UserRound];
 const features = [
-  { eyebrow: "◈ / İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "⌘ / TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "▦ / BİZNES", title: "İdeyanı işləyən biznesə çevir.", copy: "Biznes modelləri, şirkətlərin idarə edilməsi, maliyyə planlaması və dayanıqlı inkişaf.", cta: "Biznes bölməsinə keç", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "⌂ / DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "✳ / MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "◎ / ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "BİZNES", title: "İdeyanı işləyən biznesə çevir.", copy: "Biznes modelləri, şirkətlərin idarə edilməsi, maliyyə planlaması və dayanıqlı inkişaf.", cta: "Biznes bölməsinə keç", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
 const homeCopy = {
@@ -65,7 +65,7 @@ function Index() {
         const Icon = featureIcons[i]!;
         return <article key={f.to} className={`feature-panel feature-${f.tone}`}>
           <div className="feature-copy">
-            <span className="section-eyebrow">{f.eyebrow}</span>
+            <span className="section-eyebrow"><Icon size={14} strokeWidth={1.7} aria-hidden="true"/>{f.eyebrow}</span>
             <Icon className="feature-icon" strokeWidth={1.35}/>
             <h2>{f.title}</h2>
             <p>{f.copy}</p>
@@ -73,7 +73,7 @@ function Index() {
           </div>
           <Link to={f.to} className="feature-image" aria-label={f.cta}>
             <img src={f.image} alt="" loading="lazy"/>
-            <span className="image-corner-label">MILYONCHU&nbsp; / &nbsp;{["◈","⌘","▦","⌂","✳","◎"][i]}</span>
+            <span className="image-corner-label"><Icon size={13} strokeWidth={1.7} aria-hidden="true"/> MILYONCHU</span>
           </Link>
         </article>;
       })}
@@ -82,10 +82,10 @@ function Index() {
     <section className="quick-tools">
       <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>
       <div className="tool-links">
-        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><span>⌂</span> {copy.tool1} <ArrowRight/></Link>
-        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><span>◉</span> {copy.tool2} <ArrowRight/></Link>
-        <Link to="/investisiya" hash="layihe-tehlili"><span>∑</span> {copy.tool3} <ArrowRight/></Link>
-        <Link to="/menbeler"><span>↗</span> {copy.tool4} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><House size={16}/> {copy.tool1} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="kalkulyator"><ChartNoAxesCombined size={16}/> {copy.tool2} <ArrowRight/></Link>
+        <Link to="/investisiya" hash="layihe-tehlili"><Calculator size={16}/> {copy.tool3} <ArrowRight/></Link>
+        <Link to="/menbeler"><BookOpen size={16}/> {copy.tool4} <ArrowRight/></Link>
       </div>
     </section>
     <footer className="home-endnote"><span>{copy.endnote}</span><span>© MILYONCHU</span></footer>

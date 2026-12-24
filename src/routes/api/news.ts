@@ -27,7 +27,7 @@ const FEEDS: Feed[] = [
 function cleanXml(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ").trim();
 }
 function readTag(xml: string, name: string) {
@@ -52,7 +52,12 @@ async function readFeed(feed: Feed): Promise<Article[]> {
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return [];
-    const xml = await response.text();
+    const contentType = response.headers.get("content-type") ?? "";
+    const charset = contentType.match(/charset=([^;\\s]+)/i)?.[1]?.replace(/["']/g, "") || "utf-8";
+    const bytes = await response.arrayBuffer();
+    let xml: string;
+    try { xml = new TextDecoder(charset).decode(bytes); }
+    catch { xml = new TextDecoder("utf-8").decode(bytes); }
     const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
     return items.slice(0, 12).flatMap((item, index): Article[] => {
       const title = readTag(item, "title");
@@ -79,17 +84,59 @@ async function readFeed(feed: Feed): Promise<Article[]> {
   }
 }
 
+
+function decodeEntities(value: string) {
+  return value
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([\\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+}
+async function translateText(value: string, target: string): Promise<string> {
+  if (!value || target === "en") return value;
+  try {
+    const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+    endpoint.searchParams.set("client", "gtx");
+    endpoint.searchParams.set("sl", "auto");
+    endpoint.searchParams.set("tl", target);
+    endpoint.searchParams.set("dt", "t");
+    endpoint.searchParams.set("q", value.slice(0, 1200));
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(6500) });
+    if (!response.ok) return value;
+    const data = await response.json() as unknown as unknown[][];
+    const segments = data[0] as unknown[][];
+    const translated = segments.map((part) => typeof part[0] === "string" ? part[0] : "").join("");
+    return translated || value;
+  } catch { return value; }
+}
+const CATEGORY_LABELS: Record<string, Record<string, string>> = {
+  "Maliyyə və bazarlar": { az: "Maliyyə və bazarlar", en: "Finance & markets", ru: "Финансы и рынки" },
+  "Texnologiya və çiplər": { az: "Texnologiya və çiplər", en: "Technology & chips", ru: "Технологии и микросхемы" },
+  "Daşınmaz əmlak": { az: "Daşınmaz əmlak", en: "Real estate", ru: "Недвижимость" },
+  "Enerji və infrastruktur": { az: "Enerji və infrastruktur", en: "Energy & infrastructure", ru: "Энергетика и инфраструктура" },
+  "Süni intellekt": { az: "Süni intellekt", en: "Artificial intelligence", ru: "Искусственный интеллект" },
+  "Elm və kosmos": { az: "Elm və kosmos", en: "Science & space", ru: "Наука и космос" },
+};
+
 export const Route = createFileRoute("/api/news")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         const results = await Promise.all(FEEDS.map(readFeed));
         const articles = results.flat().sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+        const language = new URL(request.url).searchParams.get("lang") || "az";
+        const target = language === "en" || language === "ru" ? language : "az";
+        const localized = await Promise.all(articles.slice(0, 50).map(async (article) => ({
+          ...article,
+          title: await translateText(article.title, target),
+          summary: await translateText(article.summary, target),
+          category: CATEGORY_LABELS[article.category]?.[target] ?? article.category,
+        })));
         const url = new URL(request.url);
         const requestedLimit = Number(url.searchParams.get("limit")) || 40;
         const limit = Math.max(1, Math.min(50, requestedLimit));
         return Response.json({
-          articles: articles.slice(0, limit),
+          articles: localized.slice(0, limit),
           publishingEnabled: false,
           autoPublishingConfigured: false,
           newsroomMode: "live-rss",

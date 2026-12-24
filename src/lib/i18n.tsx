@@ -5,7 +5,7 @@ type Dictionary = Record<string, string>;
 
 const messages: Record<Language, Dictionary> = {
   az: {
-    home:"Ana səhifə", homeTitle:"Gələcəyinizi hesablayın.", homeSubtitle:"Əmlakdan kapitala. Daha aydın qərarlar, daha güclü gələcək.", introTitle:"Pulunuzu, əmlakınızı və ideyalarınızı daha yaxşı anlayın.", introText:"Sadəcə oxumaq üçün deyil. Müqayisə etmək, hesablamaq və düzgün suallar vermək üçün yaradılıb.", mortgage:"İpoteka", property:"Daşınmaz əmlak", investing:"İnvestisiya", company:"Şirkət",
+    home:"Ana səhifə", homeTitle:"Kapitalı anlayın. Gələcəyi kəşf edin.", homeSubtitle:"İnvestisiya, texnologiya, biznes və əmlak dünyasına daha aydın baxış.", introTitle:"Dəyişən dünyada daha məlumatlı qərarlar verin.", introText:"Maliyyə və investisiyadan texnologiya və biznesə qədər. Araşdırın, müqayisə edin, öyrənin və ideyaları real qərarlara çevirin.", mortgage:"İpoteka", property:"Daşınmaz əmlak", investing:"İnvestisiya", company:"Şirkət",
     investor:"Investor", news:"Xəbərlər", architecture:"Memarlıq & dizayn", sources:"Mənbələr",
     explore:"KƏŞF EDİN", tools:"ALƏTLƏR", mortgageCalc:"İpoteka kalkulyatoru", rentalYield:"Kirayə gəlirliliyi",
     projectAnalysis:"NPV / IRR analizi", renovationCalc:"Renovasiya kalkulyatoru", newsroom:"Xəbər mərkəzi",
@@ -36,7 +36,7 @@ const messages: Record<Language, Dictionary> = {
     etf:"ETF", verify:"İzləmə siyahısı / dəqiqləşdirilməli", aiCompanies:"AI şirkətləri", spaceTech:"Kosmik texnologiyalar", featuredCompanies:"ŞİRKƏTLƏRİN İCMALI",
   },
   en: {
-    home:"Home", homeTitle:"Calculate your future.", homeSubtitle:"From property to capital. Clearer decisions, a stronger future.", introTitle:"Understand your money, property and ideas better.", introText:"Built not just for reading, but for comparing, calculating and asking better questions.", mortgage:"Mortgage", property:"Real Estate", investing:"Investing", company:"Business",
+    home:"Home", homeTitle:"Understand capital. Explore the future.", homeSubtitle:"A clearer view of investing, technology, business and real estate.", introTitle:"Make better-informed decisions in a changing world.", introText:"From finance and investing to technology and business. Explore, compare, learn and turn ideas into informed decisions.", mortgage:"Mortgage", property:"Real Estate", investing:"Investing", company:"Business",
     investor:"Investor", news:"News", architecture:"Architecture & Design", sources:"Sources",
     explore:"EXPLORE", tools:"TOOLS", mortgageCalc:"Mortgage calculator", rentalYield:"Rental yield",
     projectAnalysis:"NPV / IRR analysis", renovationCalc:"Renovation calculator", newsroom:"Newsroom",
@@ -67,7 +67,7 @@ const messages: Record<Language, Dictionary> = {
     etf:"ETF", verify:"Watchlist / verification needed", aiCompanies:"AI companies", spaceTech:"Space technology", featuredCompanies:"COMPANY OVERVIEW",
   },
   ru: {
-    home:"Главная", homeTitle:"Рассчитайте своё будущее.", homeSubtitle:"От недвижимости к капиталу. Более ясные решения, более сильное будущее.", introTitle:"Лучше понимайте свои деньги, недвижимость и идеи.", introText:"Платформа создана не только для чтения, но и для сравнения, расчётов и правильных вопросов.", mortgage:"Ипотека", property:"Недвижимость", investing:"Инвестиции", company:"Бизнес",
+    home:"Главная", homeTitle:"Понимайте капитал. Исследуйте будущее.", homeSubtitle:"Более ясный взгляд на инвестиции, технологии, бизнес и недвижимость.", introTitle:"Принимайте более обоснованные решения в меняющемся мире.", introText:"От финансов и инвестиций до технологий и бизнеса. Изучайте, сравнивайте, учитесь и превращайте идеи в осознанные решения.", mortgage:"Ипотека", property:"Недвижимость", investing:"Инвестиции", company:"Бизнес",
     investor:"Инвестор", news:"Новости", architecture:"Архитектура и дизайн", sources:"Источники",
     explore:"РАЗДЕЛЫ", tools:"ИНСТРУМЕНТЫ", mortgageCalc:"Ипотечный калькулятор", rentalYield:"Доходность аренды",
     projectAnalysis:"Анализ NPV / IRR", renovationCalc:"Калькулятор ремонта", newsroom:"Центр новостей",

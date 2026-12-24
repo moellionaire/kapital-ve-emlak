@@ -70,6 +70,39 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
     return { articles: [], status: "fetch-error", error: error instanceof Error ? error.message : String(error) };
   }
 }
+
+const CATEGORY_LABELS: Record<string, Record<string, string>> = {
+  "Maliyyə və bazarlar": { az: "Maliyyə və bazarlar", en: "Finance & markets", ru: "Финансы и рынки" },
+  "Texnologiya və çiplər": { az: "Texnologiya və çiplər", en: "Technology & chips", ru: "Технологии и микросхемы" },
+  "Daşınmaz əmlak": { az: "Daşınmaz əmlak", en: "Real estate", ru: "Недвижимость" },
+  "Enerji və infrastruktur": { az: "Enerji və infrastruktur", en: "Energy & infrastructure", ru: "Энергетика и инфраструктура" },
+  "Süni intellekt": { az: "Süni intellekt", en: "Artificial intelligence", ru: "Искусственный интеллект" },
+  "Elm və kosmos": { az: "Elm və kosmos", en: "Science & space", ru: "Наука и космос" },
+};
+
+async function translateText(value: string, target: string): Promise<{ text: string; translated: boolean }> {
+  if (!value || target === "en") return { text: value, translated: true };
+  try {
+    const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+    endpoint.searchParams.set("client", "gtx");
+    endpoint.searchParams.set("sl", "auto");
+    endpoint.searchParams.set("tl", target);
+    endpoint.searchParams.set("dt", "t");
+    endpoint.searchParams.set("q", value.slice(0, 1200));
+    const response = await fetch(endpoint, {
+      headers: { "User-Agent": "Mozilla/5.0 MILYONCHU-Newsroom/1.0" },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!response.ok) return { text: value, translated: false };
+    const data = await response.json() as unknown[][];
+    const segments = data[0] as unknown[][];
+    const translated = segments.map((part) => typeof part[0] === "string" ? part[0] : "").join("");
+    return translated ? { text: translated, translated: true } : { text: value, translated: false };
+  } catch {
+    return { text: value, translated: false };
+  }
+}
+
 export const onRequestGet = async ({ request }: { request: Request }) => {
   const results = await Promise.all(FEEDS.map(readFeed));
   const diagnostics = results.map((result, index) => ({
@@ -84,13 +117,37 @@ export const onRequestGet = async ({ request }: { request: Request }) => {
     return true;
   }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const params = new URL(request.url).searchParams;
+  const requestedLanguage = params.get("lang") || "az";
+  const target = requestedLanguage === "en" || requestedLanguage === "ru" ? requestedLanguage : "az";
   const limit = Math.max(1, Math.min(50, Number(params.get("limit")) || 40));
+  // Translate only the visible page, keeping original publisher URLs and attribution intact.
+  const page = articles.slice(0, limit);
+  const localized = await Promise.all(page.map(async (article) => {
+    const [title, summary] = await Promise.all([
+      translateText(article.title, target),
+      translateText(article.summary, target),
+    ]);
+    const translated = title.translated && summary.translated;
+    return {
+      ...article,
+      title: title.text,
+      summary: summary.text,
+      category: CATEGORY_LABELS[article.category]?.[target] ?? article.category,
+      language: target,
+      translationStatus: translated ? "translated" : "source-language-fallback",
+    };
+  }));
+  const translationFallbacks = localized.filter((article) => article.translationStatus !== "translated").length;
   return Response.json({
-    articles: articles.slice(0, limit), publishingEnabled: false,
-    autoPublishingConfigured: false, newsroomMode: "cloudflare-pages-rss",
+    articles: localized, publishingEnabled: false,
+    autoPublishingConfigured: false, newsroomMode: "cloudflare-pages-live-rss",
     sourcesChecked: FEEDS.length, articlesFound: articles.length, diagnostics,
+    language: target, translationFallbacks,
     refreshedAt: new Date().toISOString(),
   }, {
-    headers: { "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120" },
+    headers: {
+      "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+      "Vary": "Accept-Language",
+    },
   });
 };

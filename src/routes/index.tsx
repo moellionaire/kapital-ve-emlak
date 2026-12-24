@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Building2, ChartNoAxesCombined, House, ShieldCheck, Newspaper, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
@@ -65,7 +65,7 @@ function Index() {
         const Icon = featureIcons[i]!;
         return <article key={f.to} className={`feature-panel feature-${f.tone}`}>
           <div className="feature-copy">
-            <span className="section-eyebrow"><Icon size={14} strokeWidth={1.7} aria-hidden="true"/>{f.eyebrow}</span>
+            <span className="section-eyebrow">{f.eyebrow}</span>
             <Icon className="feature-icon" strokeWidth={1.35}/>
             <h2>{f.title}</h2>
             <p>{f.copy}</p>
@@ -73,7 +73,7 @@ function Index() {
           </div>
           <Link to={f.to} className="feature-image" aria-label={f.cta}>
             <img src={f.image} alt="" loading="lazy"/>
-            <span className="image-corner-label"><Icon size={13} strokeWidth={1.7} aria-hidden="true"/> MILYONCHU</span>
+            <span className="image-corner-label">MILYONCHU</span>
           </Link>
         </article>;
       })}
@@ -82,8 +82,8 @@ function Index() {
     <section className="quick-tools">
       <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>
       <div className="tool-links">
-        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><House size={16}/> {copy.tool1} <ArrowRight/></Link>
-        <Link to="/dasinmaz-emlak" hash="kalkulyator"><ChartNoAxesCombined size={16}/> {copy.tool2} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><Landmark size={16}/> {copy.tool1} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="kalkulyator"><Percent size={16}/> {copy.tool2} <ArrowRight/></Link>
         <Link to="/investisiya" hash="layihe-tehlili"><Calculator size={16}/> {copy.tool3} <ArrowRight/></Link>
         <Link to="/menbeler"><BookOpen size={16}/> {copy.tool4} <ArrowRight/></Link>
       </div>

@@ -6,7 +6,7 @@ type Dictionary = Record<string, string>;
 const messages: Record<Language, Dictionary> = {
   az: {
     home:"Ana səhifə", homeTitle:"Kapitalı anlayın. Gələcəyi kəşf edin.", homeSubtitle:"İnvestisiya, texnologiya, biznes və əmlak dünyasına daha aydın baxış.", introTitle:"Dəyişən dünyada daha məlumatlı qərarlar verin.", introText:"Maliyyə və investisiyadan texnologiya və biznesə qədər. Araşdırın, müqayisə edin, öyrənin və ideyaları real qərarlara çevirin.", mortgage:"İpoteka", property:"Daşınmaz əmlak", investing:"İnvestisiya", company:"Şirkət",
-    investor:"Investor", news:"Xəbərlər", architecture:"Memarlıq & dizayn", sources:"Mənbələr",
+    investor:"Investor", calculators:"Kalkulyatorlar", news:"Xəbərlər", architecture:"Memarlıq & dizayn", sources:"Mənbələr",
     explore:"KƏŞF EDİN", tools:"ALƏTLƏR", mortgageCalc:"İpoteka kalkulyatoru", rentalYield:"Kirayə gəlirliliyi",
     projectAnalysis:"NPV / IRR analizi", renovationCalc:"Renovasiya kalkulyatoru", newsroom:"Xəbər mərkəzi",
     footerIntro:"Maliyyə, investisiya, daşınmaz əmlak, memarlıq və texnologiya mövzularında inkişaf edən müstəqil platforma.",
@@ -37,7 +37,7 @@ const messages: Record<Language, Dictionary> = {
   },
   en: {
     home:"Home", homeTitle:"Understand capital. Explore the future.", homeSubtitle:"A clearer view of investing, technology, business and real estate.", introTitle:"Make better-informed decisions in a changing world.", introText:"From finance and investing to technology and business. Explore, compare, learn and turn ideas into informed decisions.", mortgage:"Mortgage", property:"Real Estate", investing:"Investing", company:"Business",
-    investor:"Investor", news:"News", architecture:"Architecture & Design", sources:"Sources",
+    investor:"Investor", calculators:"Calculators", news:"News", architecture:"Architecture & Design", sources:"Sources",
     explore:"EXPLORE", tools:"TOOLS", mortgageCalc:"Mortgage calculator", rentalYield:"Rental yield",
     projectAnalysis:"NPV / IRR analysis", renovationCalc:"Renovation calculator", newsroom:"Newsroom",
     footerIntro:"An independent platform exploring finance, investing, real estate, architecture and technology.",
@@ -68,7 +68,7 @@ const messages: Record<Language, Dictionary> = {
   },
   ru: {
     home:"Главная", homeTitle:"Понимайте капитал. Исследуйте будущее.", homeSubtitle:"Более ясный взгляд на инвестиции, технологии, бизнес и недвижимость.", introTitle:"Принимайте более обоснованные решения в меняющемся мире.", introText:"От финансов и инвестиций до технологий и бизнеса. Изучайте, сравнивайте, учитесь и превращайте идеи в осознанные решения.", mortgage:"Ипотека", property:"Недвижимость", investing:"Инвестиции", company:"Бизнес",
-    investor:"Инвестор", news:"Новости", architecture:"Архитектура и дизайн", sources:"Источники",
+    investor:"Инвестор", calculators:"Калькуляторы", news:"Новости", architecture:"Архитектура и дизайн", sources:"Источники",
     explore:"РАЗДЕЛЫ", tools:"ИНСТРУМЕНТЫ", mortgageCalc:"Ипотечный калькулятор", rentalYield:"Доходность аренды",
     projectAnalysis:"Анализ NPV / IRR", renovationCalc:"Калькулятор ремонта", newsroom:"Центр новостей",
     footerIntro:"Независимая платформа о финансах, инвестициях, недвижимости, архитектуре и технологиях.",

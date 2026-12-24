@@ -18,12 +18,12 @@ export const Route = createFileRoute("/")({
 
 const featureIcons = [ChartNoAxesCombined, Newspaper, Building2, House, DraftingCompass, ShieldCheck, ChartNoAxesCombined];
 const features = [
-  { eyebrow: "01 / İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "02 / TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "03 / BİZNES", title: "İdeyanı işləyən biznesə çevir.", copy: "Biznes modelləri, şirkətlərin idarə edilməsi, maliyyə planlaması və dayanıqlı inkişaf.", cta: "Biznes bölməsinə keç", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "04 / DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
-  { eyebrow: "05 / MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-  { eyebrow: "06 / ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "◈ / İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "⌘ / TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "▦ / BİZNES", title: "İdeyanı işləyən biznesə çevir.", copy: "Biznes modelləri, şirkətlərin idarə edilməsi, maliyyə planlaması və dayanıqlı inkişaf.", cta: "Biznes bölməsinə keç", to: "/sirket", image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "⌂ / DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+  { eyebrow: "✳ / MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+  { eyebrow: "◎ / ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
 ];
 
 const homeCopy = {
@@ -51,7 +51,7 @@ function Index() {
           <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
         </div>
       </div>
-      <span className="hero-index">01 — 07&nbsp;&nbsp; {copy.index}</span>
+      <span className="hero-index">◈&nbsp;&nbsp; {copy.index}</span>
     </section>
 
     <section className="intro-strip">
@@ -73,7 +73,7 @@ function Index() {
           </div>
           <Link to={f.to} className="feature-image" aria-label={f.cta}>
             <img src={f.image} alt="" loading="lazy"/>
-            <span className="image-corner-label">MILYONCHU&nbsp; / &nbsp;0{i+1}</span>
+            <span className="image-corner-label">MILYONCHU&nbsp; / &nbsp;{["◈","⌘","▦","⌂","✳","◎"][i]}</span>
           </Link>
         </article>;
       })}
@@ -82,10 +82,10 @@ function Index() {
     <section className="quick-tools">
       <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>
       <div className="tool-links">
-        <Link to="/dasinmaz-emlak" hash="ipoteka-nedir"><span>01</span> {copy.tool1} <ArrowRight/></Link>
-        <Link to="/dasinmaz-emlak" hash="kalkulyator"><span>02</span> {copy.tool2} <ArrowRight/></Link>
-        <Link to="/investisiya" hash="layihe-tehlili"><span>03</span> {copy.tool3} <ArrowRight/></Link>
-        <Link to="/menbeler"><span>04</span> {copy.tool4} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><span>⌂</span> {copy.tool1} <ArrowRight/></Link>
+        <Link to="/dasinmaz-emlak" hash="ipoteka-kalkulyator"><span>◉</span> {copy.tool2} <ArrowRight/></Link>
+        <Link to="/investisiya" hash="layihe-tehlili"><span>∑</span> {copy.tool3} <ArrowRight/></Link>
+        <Link to="/menbeler"><span>↗</span> {copy.tool4} <ArrowRight/></Link>
       </div>
     </section>
     <footer className="home-endnote"><span>{copy.endnote}</span><span>© MILYONCHU</span></footer>

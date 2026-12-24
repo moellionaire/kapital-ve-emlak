@@ -3,11 +3,13 @@ import { Activity, ArrowUpRight, Clock3, ExternalLink, RefreshCw, Search } from 
 import { useLanguage } from "@/lib/i18n";
 
 type Article = { id: string; title: string; summary?: string; body?: string; url: string; source: string; category: string; publishedAt: string; image?: string; author?: string };
+type FeedDiagnostic = { source: string; status: string; articles: number; error?: string };
 const REFRESH_MS = 5 * 60 * 1000;
 
 export function NewsDesk() {
   const { language } = useLanguage();
   const [articles, setArticles] = useState<Article[]>([]);
+  const [feedDiagnostics, setFeedDiagnostics] = useState<FeedDiagnostic[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -57,8 +59,9 @@ export function NewsDesk() {
     try {
       const response = await fetch(`/api/news?limit=50&lang=${language}`, { headers: { Accept: "application/json" }, cache: "no-store" });
       if (!response.ok) throw new Error(`News service returned ${response.status}`);
-      const data = await response.json() as { articles?: Article[]; publishingEnabled?: boolean };
+      const data = await response.json() as { articles?: Article[]; publishingEnabled?: boolean; diagnostics?: FeedDiagnostic[] };
       setArticles(data.articles ?? []);
+      setFeedDiagnostics(data.diagnostics ?? []);
       setLastUpdated(new Date());
     } catch {
       setError(copy.unavailable);
@@ -118,7 +121,7 @@ export function NewsDesk() {
       <div className="flex flex-wrap gap-2">{["All","Finance & markets","Artificial intelligence","Technology & chips","Energy & infrastructure","Real estate","Science & space"].map((key,index)=><button key={key} onClick={()=>setSelectedCategory(key)} className={`rounded-full px-4 py-2 text-xs font-semibold transition ${selectedCategory===key?"bg-[#101b2b] text-white":"bg-[#f0f2f5] text-[#555] hover:bg-[#e5e9ef]"}`}>{index===0?copy.all:copy.categories[index-1]}</button>)}</div>
       <label className="flex min-w-[230px] items-center gap-2 rounded-full border border-[#e1e4e8] bg-white px-4 py-2.5"><Search size={16} className="text-[#92969d]"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={copy.search} className="w-full bg-transparent text-sm outline-none"/></label>
     </div>
-    {loading ? <div className="py-16 text-sm text-[#777]">{copy.loading}</div> : error ? <div className="my-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error} <button onClick={()=>void load()} className="ml-2 font-semibold underline">{copy.refresh}</button></div> : filtered.length===0 ? <p className="py-16 text-sm text-[#777]">{articles.length===0?copy.empty:copy.noResults}</p> :
+    {loading ? <div className="py-16 text-sm text-[#777]">{copy.loading}</div> : error ? <div className="my-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">{error} <button onClick={()=>void load()} className="ml-2 font-semibold underline">{copy.refresh}</button></div> : filtered.length===0 ? <div className="py-12"><p className="text-sm text-[#777]">{articles.length===0?copy.empty:copy.noResults}</p>{articles.length===0 && feedDiagnostics.length>0 && <details className="mt-4 max-w-2xl rounded-xl border border-[#e5e5e8] p-4 text-xs text-[#666]"><summary className="cursor-pointer font-semibold">RSS mənbələrinin texniki vəziyyəti</summary><ul className="mt-3 space-y-2">{feedDiagnostics.map((item)=><li key={item.source} className="flex flex-wrap justify-between gap-2"><span>{item.source}</span><span className={item.status==="ok"?"text-emerald-700":"text-amber-700"}>{item.status} · {item.articles} xəbər{item.error ? " · " + item.error : ""}</span></li>)}</ul></details>}</div> :
       <div className="mt-8">
         {featured && <article className="grid overflow-hidden rounded-[28px] bg-[#101b2b] text-white md:grid-cols-[1.1fr_.9fr]">
           <div className="flex flex-col justify-center p-7 md:p-10"><div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#9fc5f4]"><span>{featured.category}</span><span>·</span><span>{featured.source}</span></div><h3 className="mt-5 text-2xl font-semibold leading-tight md:text-4xl">{featured.title}</h3>{featured.summary&&<p className="mt-4 line-clamp-4 text-sm leading-7 text-white/65">{featured.summary}</p>}<div className="mt-6 flex flex-wrap items-center justify-between gap-4"><span className="flex items-center gap-2 text-xs text-white/50"><Clock3 size={14}/>{dateLabel(featured.publishedAt)}</span><a href={articleHref(featured)} target={featured.body ? undefined : "_blank"} rel={featured.body ? undefined : "noreferrer"} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#101b2b]">{featured.body ? copy.read : copy.open}<ArrowUpRight size={16}/></a></div></div>

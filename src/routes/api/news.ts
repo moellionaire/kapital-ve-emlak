@@ -101,22 +101,33 @@ function decodeEntities(value: string) {
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 }
-async function translateText(value: string, target: string): Promise<string> {
-  if (!value || target === "en") return value;
-  try {
-    const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
-    endpoint.searchParams.set("client", "gtx");
-    endpoint.searchParams.set("sl", "auto");
-    endpoint.searchParams.set("tl", target);
-    endpoint.searchParams.set("dt", "t");
-    endpoint.searchParams.set("q", value.slice(0, 1200));
-    const response = await fetch(endpoint, { signal: AbortSignal.timeout(6500) });
-    if (!response.ok) return value;
-    const data = await response.json() as unknown as unknown[][];
-    const segments = data[0] as unknown[][];
-    const translated = segments.map((part) => typeof part[0] === "string" ? part[0] : "").join("");
-    return translated || value;
-  } catch { return value; }
+async function translateText(value: string, target: string): Promise<{ text: string; translated: boolean }> {
+  if (!value.trim()) return { text: value, translated: true };
+  // Google's free web endpoint is undocumented and can rate-limit. Try its
+  // alternate client identifier before falling back to the source text.
+  for (const client of ["gtx", "dict-chrome-ex"]) {
+    try {
+      const endpoint = new URL("https://translate.googleapis.com/translate_a/single");
+      endpoint.searchParams.set("client", client);
+      endpoint.searchParams.set("sl", "auto");
+      endpoint.searchParams.set("tl", target);
+      endpoint.searchParams.set("dt", "t");
+      endpoint.searchParams.set("q", value.slice(0, 1200));
+      const response = await fetch(endpoint, {
+        headers: { "Accept": "application/json,text/plain,*/*", "User-Agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!response.ok) continue;
+      const data = await response.json() as unknown[][];
+      const segments = data[0] as unknown[][];
+      if (!Array.isArray(segments)) continue;
+      const translated = segments.map((part) => Array.isArray(part) && typeof part[0] === "string" ? part[0] : "").join("").trim();
+      if (translated) return { text: translated, translated: true };
+    } catch {
+      // Try the alternate Google client, then report a visible fallback.
+    }
+  }
+  return { text: value, translated: false };
 }
 const CATEGORY_LABELS: Record<string, Record<string, string>> = {
   "Maliyyə və bazarlar": { az: "Maliyyə və bazarlar", en: "Finance & markets", ru: "Финансы и рынки" },
@@ -149,27 +160,42 @@ export const Route = createFileRoute("/api/news")({
           .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
         const language = new URL(request.url).searchParams.get("lang") || "az";
         const target = language === "en" || language === "ru" ? language : "az";
-        const localized = await Promise.all(articles.slice(0, 30).map(async (article) => ({
-          ...article,
-          title: await translateText(article.title, target),
-          summary: await translateText(article.summary, target),
-          category: CATEGORY_LABELS[article.category]?.[target] ?? article.category,
-        })));
         const url = new URL(request.url);
         const requestedLimit = Number(url.searchParams.get("limit")) || 40;
         const limit = Math.max(1, Math.min(50, requestedLimit));
+        const page = articles.slice(0, Math.min(30, limit));
+        // Translate title and summary independently: a long combined string can
+        // cause Google to drop separators or return only one translated segment.
+        const localized = await Promise.all(page.map(async (article) => {
+          const [title, summary] = await Promise.all([
+            translateText(article.title, target),
+            translateText(article.summary, target),
+          ]);
+          const translated = title.translated && (!article.summary || summary.translated);
+          return {
+            ...article,
+            title: title.text,
+            summary: summary.text,
+            category: CATEGORY_LABELS[article.category]?.[target] ?? article.category,
+            language: target,
+            translationStatus: translated ? "translated" : "source-language-fallback",
+          };
+        }));
+        const translationFallbacks = localized.filter((article) => article.translationStatus !== "translated").length;
         return Response.json({
-          articles: localized.slice(0, limit),
+          articles: localized,
           sourcesChecked: FEEDS.length,
           articlesFound: articles.length,
           diagnostics,
+          language: target,
+          translationFallbacks,
           publishingEnabled: false,
           autoPublishingConfigured: false,
           newsroomMode: "live-rss",
           lastRun: null,
           refreshedAt: new Date().toISOString(),
         }, {
-          headers: { "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=120" },
+          headers: { "Cache-Control": "no-store, no-cache, must-revalidate", "CDN-Cache-Control": "no-store" },
         });
       },
     },

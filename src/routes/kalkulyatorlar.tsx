@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDownUp, Calculator, ChartNoAxesCombined, Coins, House, Landmark, Percent, RefreshCw, Wallet } from "lucide-react";
+import { ArrowDownUp, Calculator, ChartNoAxesCombined, Coins, House, Landmark, Percent, RefreshCw, Search, Wallet, X } from "lucide-react";
 import { MortgageCalculator } from "@/components/calc/MortgageCalculator";
 import { RentalCalculator } from "@/components/calc/RentalCalculator";
 import { ProjectCalculator } from "@/components/calc/ProjectCalculator";
@@ -93,13 +93,55 @@ function Inflation({lang}:{lang:Language}){const [amount,A]=useState(1000),[rate
 
 function CalculatorHub(){
  const {language}=useLanguage();const c=translations[language];
+ const [searchQuery,setSearchQuery]=useState("");
+ const [activeGroup,setActiveGroup]=useState("all");
  const sections=[{id:"invest",icon:ChartNoAxesCombined,items:["compound","roi","dca","project","wacc","capm","dcf","dividend","bond","inflation"]},{id:"accounting",icon:Landmark,items:["margin","breakEven","depreciation","ratios","cogs","working","cashflow","tax","eoq","budget"]},{id:"property",icon:House,items:["mortgage","rental","loan"]}] as const;
  const nodes:Record<string,ReactNode>={compound:<Compound c={c}/>,roi:<ROI c={c}/>,dca:<DCA c={c}/>,project:<ProjectCalculator/>,margin:<Margin c={c}/>,breakEven:<BreakEven c={c}/>,depreciation:<Depreciation c={c}/>,ratios:<Ratios c={c}/>,cogs:<COGS c={c}/>,working:<Working c={c}/>,cashflow:<CashFlow c={c}/>,wacc:<WACC lang={language}/>,capm:<CAPM lang={language}/>,dcf:<DCF lang={language}/>,dividend:<Dividend lang={language}/>,bond:<Bond lang={language}/>,inflation:<Inflation lang={language}/>,tax:<Tax lang={language}/>,eoq:<EOQ lang={language}/>,budget:<Budget lang={language}/>,loan:<Loan lang={language}/>,mortgage:<MortgageCalculator/>,rental:<RentalCalculator/>};
- const icons=[Calculator,Percent,Coins,Wallet];
+ const searchTerms:Record<string,string>={
+  compound:"mürəkkəb faiz compound interest kapital artımı future value gələcək dəyər",
+  roi:"roi return on investment investisiya gəlirliliyi return annualized gəlir",
+  dca:"dca orta alış qiyməti average cost səhm alış qiyməti",
+  project:"npv irr layihə investisiya xalis cari dəyər daxili gəlirlilik",
+  wacc:"wacc kapitalın orta çəkili dəyəri cost of capital",
+  capm:"capm tələb olunan gəlirlilik beta risk premium",
+  dcf:"dcf diskontlaşdırılmış pul axını şirkət qiymətləndirmə valuation",
+  dividend:"dividend gəlirliliyi dividend yield səhm",
+  bond:"istiqraz bond ytm yield to maturity kupon",
+  inflation:"inflyasiya inflation alıcılıq qabiliyyəti purchasing power",
+  margin:"marja margin markup mənfəət satış maya dəyəri",
+  breakEven:"zərərsizlik break even nöqtəsi sabit dəyişən xərc",
+  depreciation:"amortizasiya depreciation aktiv qalıq dəyər",
+  ratios:"maliyyə əmsalları financial ratios likvidlik roe borc kapital",
+  cogs:"cogs maya dəyəri satılmış məhsul ehtiyat inventory",
+  working:"dövriyyə kapitalı working capital likvidlik",
+  cashflow:"pul axını cash flow sərbəst pul axını fcf",
+  tax:"vergi tax xalis gəlir net income",
+  eoq:"eoq optimal sifariş order quantity ehtiyat",
+  budget:"büdcə budget gəlir xərc aylıq plan",
+  mortgage:"ipoteka mortgage aylıq ödəniş kredit ev",
+  rental:"kirayə gəlirliliyi rental yield əmlak daşınmaz",
+  loan:"kredit loan müqayisə aylıq ödəniş faiz"
+ };
+ const normalizedQuery=searchQuery.trim().toLocaleLowerCase(language==="az"?"az-AZ":language==="ru"?"ru-RU":"en-US");
+ const visibleSections=sections.map(section=>({...section,items:section.items.filter(id=>{
+  if(activeGroup!=="all"&&activeGroup!==section.id)return false;
+  if(!normalizedQuery)return true;
+  const title=c.names[id]??id;
+  const group=c.groups.find(g=>g.id===section.id);
+  return (title+" "+(searchTerms[id]??"")+" "+(group?.title??"")+" "+(group?.desc??"")).toLocaleLowerCase().includes(normalizedQuery);
+ })})).filter(section=>section.items.length>0);
+ const resultCount=visibleSections.reduce((sum,section)=>sum+section.items.length,0);
+ const searchCopy=language==="az"?{placeholder:"Kalkulyator axtar: məsələn, DCF, ipoteka, ROI…",all:"Hamısı",invest:"İnvestisiya",accounting:"Mühasibat",property:"Daşınmaz əmlak",found:"kalkulyator tapıldı",empty:"Axtarışa uyğun kalkulyator tapılmadı.",clear:"Axtarışı təmizlə"}:language==="ru"?{placeholder:"Найти калькулятор: например, DCF, ипотека, ROI…",all:"Все",invest:"Инвестиции",accounting:"Бухгалтерия",property:"Недвижимость",found:"калькуляторов найдено",empty:"Калькуляторы не найдены.",clear:"Очистить поиск"}:{placeholder:"Find a calculator: e.g. DCF, mortgage, ROI…",all:"All",invest:"Investing",accounting:"Accounting",property:"Real estate",found:"calculators found",empty:"No calculators match your search.",clear:"Clear search"};
  return <main className="mx-auto w-full max-w-7xl px-4 pb-20 pt-12 sm:px-6 lg:px-8">
-  <header className="mb-12 max-w-3xl"><span className="kicker text-olive">{c.eyebrow}</span><h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-6xl">{c.title}</h1><p className="mt-5 text-lg leading-relaxed text-muted-foreground">{c.intro}</p><div className="mt-6 flex flex-wrap gap-2 text-xs text-muted-foreground"><span className="rounded-full border border-border px-3 py-1">AZN / ₼</span><span className="rounded-full border border-border px-3 py-1">Instant results</span><span className="rounded-full border border-border px-3 py-1">No sign-up</span></div></header>
-  <nav className="mb-12 grid gap-3 md:grid-cols-3">{c.groups.map((g,i)=>{const Icon=sections[i]!.icon;return <a key={g.id} href={"#"+g.id} className="rounded-lg border border-border bg-card p-5 transition hover:border-olive"><Icon className="mb-4 text-olive"/><h2 className="font-semibold">{g.title}</h2><p className="mt-1 text-sm text-muted-foreground">{g.desc}</p><span className="mt-4 inline-block text-xs font-semibold text-olive">Explore tools ↓</span></a>})}</nav>
-  {sections.map((section,i)=>{const group=c.groups.find(g=>g.id===section.id)!;const Icon=section.icon;return <section id={section.id} key={section.id} className="mb-16 scroll-mt-24"><div className="mb-6 flex items-start gap-3"><div className="rounded-lg bg-olive-soft p-3 text-olive"><Icon/></div><div><h2 className="font-display text-2xl font-semibold sm:text-3xl">{group.title}</h2><p className="mt-1 text-sm text-muted-foreground">{group.desc}</p></div></div><div className="grid gap-5 lg:grid-cols-2">{section.items.map(id=><div key={id}>{nodes[id]}</div>)}</div></section>})}
+  <header className="mb-10 max-w-3xl"><span className="kicker text-olive">{c.eyebrow}</span><h1 className="mt-4 font-display text-4xl font-semibold tracking-tight sm:text-6xl">{c.title}</h1><p className="mt-5 text-lg leading-relaxed text-muted-foreground">{c.intro}</p><div className="mt-6 flex flex-wrap gap-2 text-xs text-muted-foreground"><span className="rounded-full border border-border px-3 py-1">AZN / ₼</span><span className="rounded-full border border-border px-3 py-1">Instant results</span><span className="rounded-full border border-border px-3 py-1">No sign-up</span></div></header>
+  <section aria-label="Calculator search" className="mb-8 rounded-2xl border border-border bg-card p-4 shadow-soft sm:p-5">
+   <label className="flex items-center gap-3 rounded-xl border border-input bg-background px-4 focus-within:border-olive focus-within:ring-2 focus-within:ring-olive/20"><Search className="shrink-0 text-muted-foreground" size={20}/><input type="search" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder={searchCopy.placeholder} aria-label={searchCopy.placeholder} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"/>{searchQuery&&<button type="button" onClick={()=>setSearchQuery("")} aria-label={searchCopy.clear} className="rounded-full p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground"><X size={17}/></button>}</label>
+   <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-2">{[{id:"all",label:searchCopy.all},{id:"invest",label:searchCopy.invest},{id:"accounting",label:searchCopy.accounting},{id:"property",label:searchCopy.property}].map(filter=><button key={filter.id} type="button" onClick={()=>setActiveGroup(filter.id)} aria-pressed={activeGroup===filter.id} className={`rounded-full px-4 py-2 text-xs font-semibold transition ${activeGroup===filter.id?"bg-[#142235] text-white":"border border-border text-muted-foreground hover:border-olive hover:text-foreground"}`}>{filter.label}</button>)}</div><span aria-live="polite" className="text-xs tabular-nums text-muted-foreground">{resultCount} {searchCopy.found}</span></div>
+  </section>
+  {!searchQuery&&!activeGroup!=="all" ? null : null}
+  {visibleSections.length===0&&<div className="mb-12 rounded-2xl border border-dashed border-border px-6 py-14 text-center"><Search className="mx-auto mb-3 text-muted-foreground" size={28}/><h2 className="text-lg font-semibold">{searchCopy.empty}</h2><p className="mt-2 text-sm text-muted-foreground">{searchCopy.placeholder}</p></div>}
+  {!searchQuery&&activeGroup==="all"&&<nav className="mb-12 grid gap-3 md:grid-cols-3">{c.groups.map((g,i)=>{const Icon=sections[i]!.icon;return <a key={g.id} href={"#"+g.id} className="rounded-lg border border-border bg-card p-5 transition hover:border-olive"><Icon className="mb-4 text-olive"/><h2 className="font-semibold">{g.title}</h2><p className="mt-1 text-sm text-muted-foreground">{g.desc}</p><span className="mt-4 inline-block text-xs font-semibold text-olive">Explore tools ↓</span></a>})}</nav>}
+  {visibleSections.map(section=>{const group=c.groups.find(g=>g.id===section.id)!;const Icon=section.icon;return <section id={section.id} key={section.id} className="mb-16 scroll-mt-24"><div className="mb-6 flex items-start gap-3"><div className="rounded-lg bg-olive-soft p-3 text-olive"><Icon/></div><div><h2 className="font-display text-2xl font-semibold sm:text-3xl">{group.title}</h2><p className="mt-1 text-sm text-muted-foreground">{group.desc}</p></div><span className="ml-auto rounded-full border border-border px-3 py-1 text-xs tabular-nums text-muted-foreground">{section.items.length}</span></div><div className="grid gap-5 lg:grid-cols-2">{section.items.map(id=><div key={id}>{nodes[id]}</div>)}</div></section>})}
   <aside className="rounded-lg border border-border bg-muted p-5 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">{language==="az"?"Vacib qeyd":language==="ru"?"Важное примечание":"Important note"}:</strong> {c.note} {language==="az"?"Xüsusilə vergi, amortizasiya və maliyyə əmsallarında istifadə olunan metod və normalar ölkəyə, şirkətə və hesabat standartına görə dəyişə bilər.":language==="ru"?"Методы и нормативы налогообложения, амортизации и финансовых коэффициентов зависят от страны, компании и стандартов отчётности.":"Tax, depreciation and ratio methods can vary by country, company and reporting standards."}</aside>
  </main>;
 }

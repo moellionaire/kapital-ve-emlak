@@ -3,6 +3,7 @@ import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cp
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
+import { CapitalOrb } from "@/components/site/CapitalOrb";
 
 const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İnvestisiya, maliyyə, texnologiya, biznes və daşınmaz əmlak haqqında müstəqil araşdırma və bilik platforması.";
@@ -51,6 +52,7 @@ function Index() {
           <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
         </div>
       </div>
+      <div className="home-hero-visual"><CapitalOrb /></div>
       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
     </section>
 

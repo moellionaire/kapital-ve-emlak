@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen, Building2 } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
+import { CapitalInstrument } from "@/components/site/CapitalInstrument";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
 
@@ -53,6 +54,8 @@ function Index() {
       </div>
       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
     </section>
+
+    <CapitalInstrument />
 
     <section className="intro-strip">
       <p className="section-eyebrow">{copy.introEyebrow}</p>

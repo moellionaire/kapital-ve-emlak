@@ -1,0 +1,269 @@
+diff --git a/src/components/site/CapitalInstrument.tsx b/src/components/site/CapitalInstrument.tsx
+new file mode 100644
+index 0000000..8833694
+--- /dev/null
++++ b/src/components/site/CapitalInstrument.tsx
+@@ -0,0 +1,52 @@
++import { useState } from "react";
++import { growthSeries } from "@/lib/finance";
++import { formatAzn } from "@/lib/format";
++import { useLanguage } from "@/lib/i18n";
++
++const COPY = {
++  az: { title: "Kapitalınız necə böyüyə bilər?", start: "Başlanğıc kapital", monthly: "Aylıq əlavə", rate: "İllik gəlirlilik (fərziyyə)", years: "Müddət, il", total: "Gələcək kapital", invested: "Yatırdığınız", gain: "Qazanc", note: "Aylıq mürəkkəb faiz. Nümunə hesablamadır, gəlir zəmanəti deyil; vergi və inflyasiya nəzərə alınmır." },
++  en: { title: "How could your capital grow?", start: "Starting capital", monthly: "Monthly addition", rate: "Annual return (assumed)", years: "Term, years", total: "Future capital", invested: "You invest", gain: "Gain", note: "Compounded monthly. An illustration, not a guaranteed return; taxes and inflation are excluded." },
++  ru: { title: "Как может расти ваш капитал?", start: "Начальный капитал", monthly: "Ежемесячный взнос", rate: "Годовая доходность (допущение)", years: "Срок, лет", total: "Будущий капитал", invested: "Ваши вложения", gain: "Прирост", note: "Ежемесячная капитализация. Это пример, а не гарантия дохода; налоги и инфляция не учтены." },
++};
++
++export function CapitalInstrument() {
++  const { language } = useLanguage();
++  const c = COPY[language as keyof typeof COPY] ?? COPY.az;
++  const [v, setV] = useState({ start: 5000, monthly: 200, rate: 8, years: 10 });
++  const data = growthSeries(v.start, v.monthly, v.rate, v.years);
++  const last = data[data.length - 1]!;
++  const max = Math.max(last.value, 1);
++  const line = (key: "value" | "invested") =>
++    data.map((d, i) => `${i ? "L" : "M"}${(d.year / v.years) * 600},${236 - (d[key] / max) * 220}`).join(" ");
++  const fields = [
++    ["start", 0, 100000, 500], ["monthly", 0, 5000, 50], ["rate", 0, 20, 0.5], ["years", 1, 40, 1],
++  ] as const;
++
++  return (
++    <section className="capital">
++      <div className="capital-controls">
++        <h2>{c.title}</h2>
++        {fields.map(([key, min, to, step]) => (
++          <label key={key}>
++            <span>{c[key]}<b>{key === "rate" ? `${String(v.rate).replace(".", ",")}%` : key === "years" ? v.years : formatAzn(v[key])}</b></span>
++            <input type="range" min={min} max={to} step={step} value={v[key]} onChange={(e) => setV({ ...v, [key]: Number(e.target.value) })} />
++          </label>
++        ))}
++      </div>
++      <div className="capital-result">
++        <span>{c.total}</span>
++        <output>{formatAzn(last.value)}</output>
++        <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
++          <path className="capital-area" d={`${line("value")} L600,240 L0,240 Z`} />
++          <path className="capital-invested" d={line("invested")} />
++          <path className="capital-line" d={line("value")} pathLength={1} />
++        </svg>
++        <dl>
++          <div><dt>{c.invested}</dt><dd>{formatAzn(last.invested)}</dd></div>
++          <div><dt>{c.gain}</dt><dd>{formatAzn(last.value - last.invested)}</dd></div>
++        </dl>
++        <p>{c.note}</p>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/components/site/Showcase3D.tsx b/src/components/site/Showcase3D.tsx
+new file mode 100644
+index 0000000..d53659a
+--- /dev/null
++++ b/src/components/site/Showcase3D.tsx
+@@ -0,0 +1,65 @@
++import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
++import { Link } from "@tanstack/react-router";
++
++type Item = { eyebrow: string; title: string; copy: string; cta: string; to: string; image: string };
++
++export function Showcase3D({ items }: { items: Item[] }) {
++  const ref = useRef<HTMLElement>(null);
++
++  useEffect(() => {
++    const el = ref.current;
++    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
++    el.classList.add("is-3d");
++    const slides = Array.from(el.querySelectorAll<HTMLElement>(".show-slide"));
++    let frame = 0;
++    const update = () => {
++      frame = 0;
++      const box = el.getBoundingClientRect();
++      const span = box.height - window.innerHeight;
++      const p = Math.min(1, Math.max(0, -box.top / span)) * (slides.length - 1);
++      slides.forEach((slide, i) => {
++        const d = i - p;
++        slide.style.setProperty("--d", String(d));
++        slide.style.setProperty("--a", String(Math.min(1, Math.abs(d))));
++        slide.inert = Math.abs(d) > 0.5;
++      });
++    };
++    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
++    update();
++    window.addEventListener("scroll", onScroll, { passive: true });
++    window.addEventListener("resize", onScroll);
++    return () => {
++      cancelAnimationFrame(frame);
++      window.removeEventListener("scroll", onScroll);
++      window.removeEventListener("resize", onScroll);
++      el.classList.remove("is-3d");
++      slides.forEach((s) => (s.inert = false));
++    };
++  }, [items.length]);
++
++  const tilt = (e: PointerEvent<HTMLElement>) => {
++    const b = e.currentTarget.getBoundingClientRect();
++    e.currentTarget.style.setProperty("--mx", String((e.clientX - b.left) / b.width - 0.5));
++    e.currentTarget.style.setProperty("--my", String((e.clientY - b.top) / b.height - 0.5));
++  };
++
++  return (
++    <section id="keshf-et" ref={ref} className="show" style={{ "--n": items.length } as CSSProperties}>
++      <div className="show-stage">
++        {items.map((f) => (
++          <article key={f.to} className="show-slide">
++            <div className="show-copy">
++              <span>{f.eyebrow}</span>
++              <h2>{f.title}</h2>
++              <p>{f.copy}</p>
++              <Link to={f.to}>{f.cta}</Link>
++            </div>
++            <Link to={f.to} className="show-device" aria-label={f.cta} onPointerMove={tilt}>
++              <img src={f.image} alt="" loading="lazy" />
++            </Link>
++          </article>
++        ))}
++      </div>
++    </section>
++  );
++}
+diff --git a/src/lib/finance.ts b/src/lib/finance.ts
+index b8810fa..9a49243 100644
+--- a/src/lib/finance.ts
++++ b/src/lib/finance.ts
+@@ -172,3 +172,15 @@ export function projectSummary(i: ProjectInput): ProjectResult {
+     totalIn,
+   };
+ }
++
++/** Year-by-year capital with monthly compounding; contributions are added at month end. */
++export function growthSeries(start: number, monthly: number, ratePct: number, years: number) {
++  const r = ratePct / 1200;
++  let value = start;
++  const out = [{ year: 0, value: start, invested: start }];
++  for (let m = 1; m <= years * 12; m++) {
++    value = value * (1 + r) + monthly;
++    if (m % 12 === 0) out.push({ year: m / 12, value, invested: start + monthly * m });
++  }
++  return out;
++}
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index b6d1ee3..7e66649 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -1,6 +1,8 @@
+ import { createFileRoute, Link } from "@tanstack/react-router";
+ import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen, Building2 } from "lucide-react";
+ import hero from "@/assets/hero.jpg.asset.json";
++import { Showcase3D } from "@/components/site/Showcase3D";
++import { CapitalInstrument } from "@/components/site/CapitalInstrument";
+ import { useLanguage } from "@/lib/i18n";
+ import { useLocalizedContent } from "@/lib/useLocalizedContent";
+ 
+@@ -16,7 +18,6 @@ export const Route = createFileRoute("/")({
+   component: Index,
+ });
+ 
+-const featureIcons = [ChartNoAxesCombined, Cpu, BriefcaseBusiness, Building2, DraftingCompass, UserRound];
+ const features = [
+   { eyebrow: "İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
+   { eyebrow: "TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
+@@ -54,30 +55,15 @@ function Index() {
+       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
+     </section>
+ 
++    <CapitalInstrument />
++
+     <section className="intro-strip">
+       <p className="section-eyebrow">{copy.introEyebrow}</p>
+       <h2>{t("introTitle")}</h2>
+       <p>{t("introText")}</p>
+     </section>
+ 
+-    <section id="keshf-et" className="feature-stack">
+-      {localizedFeatures.map((f, i) => {
+-        const Icon = featureIcons[i]!;
+-        return <article key={f.to} className={`feature-panel feature-${f.tone}`}>
+-          <div className="feature-copy">
+-            <span className="section-eyebrow">{f.eyebrow}</span>
+-            <Icon className="feature-icon" strokeWidth={1.35}/>
+-            <h2>{f.title}</h2>
+-            <p>{f.copy}</p>
+-            <Link to={f.to} className="text-link">{f.cta} <ArrowRight size={17}/></Link>
+-          </div>
+-          <Link to={f.to} className="feature-image" aria-label={f.cta}>
+-            <img src={f.image} alt="" loading="lazy"/>
+-            <span className="image-corner-label">MILYONCHU</span>
+-          </Link>
+-        </article>;
+-      })}
+-    </section>
++    <Showcase3D items={localizedFeatures} />
+ 
+     <section className="quick-tools">
+       <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>
+diff --git a/src/styles.css b/src/styles.css
+index 1df36a5..1f4ad09 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -824,3 +824,40 @@ a,button { transition:color .28s var(--motion-ease),background-color .28s var(--
+     animation: none !important;
+   }
+ }
++
++/* Home: capital instrument and hero motion */
++.home-hero img { animation: hero-settle 2.4s cubic-bezier(.2,.7,.2,1) both; }
++@keyframes hero-settle { from { transform: scale(1.12); } to { transform: scale(1); } }
++.home-hero h1 { text-wrap: balance; }
++.capital { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:clamp(28px,5vw,72px); padding:clamp(40px,7vw,96px) clamp(20px,6vw,88px); background:var(--navy-deep); color:var(--olive-foreground); }
++.capital h2 { font-family:var(--font-display); font-size:clamp(28px,3.4vw,46px); line-height:1.1; margin-bottom:28px; text-wrap:balance; }
++.capital label { display:block; margin-top:20px; font-size:14px; }
++.capital label span { display:flex; justify-content:space-between; gap:12px; opacity:.9; }
++.capital input { width:100%; height:32px; accent-color:var(--olive-bright); cursor:pointer; }
++.capital input:focus-visible { outline:2px solid var(--olive-bright); outline-offset:3px; }
++.capital-result output { display:block; font-family:var(--font-display); font-size:clamp(44px,7vw,92px); line-height:1.1; color:var(--olive-bright); font-variant-numeric:tabular-nums; }
++.capital svg { width:100%; height:clamp(180px,24vw,280px); margin:12px 0; overflow:visible; }
++.capital svg path { fill:none; vector-effect:non-scaling-stroke; }
++.capital svg .capital-area { fill:var(--olive-bright); opacity:.12; }
++.capital-line { stroke:var(--olive-bright); stroke-width:2.5; }
++.capital-invested { stroke:currentColor; opacity:.5; stroke-dasharray:4 5; }
++.capital dl { display:flex; flex-wrap:wrap; gap:36px; }
++.capital dd { font-size:22px; font-variant-numeric:tabular-nums; }
++.capital dt, .capital p { font-size:12px; opacity:.7; }
++.capital p { margin-top:18px; }
++@media (max-width:760px) { .capital { grid-template-columns:1fr; } }
++@media (prefers-reduced-motion: reduce) { .home-hero img { animation:none; } }
++
++/* Home: scroll-driven 3D presentation */
++.show { background:#000; color:#f5f5f7; font-family:-apple-system,BlinkMacSystemFont,var(--font-sans); }
++.show-slide { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px; padding:64px 20px; text-align:center; }
++.show-copy span { font-size:14px; color:var(--olive-bright); }
++.show-copy h2 { font-size:clamp(30px,5.4vw,72px); font-weight:700; letter-spacing:-.03em; line-height:1.06; max-width:17ch; margin:8px auto 14px; text-wrap:balance; }
++.show-copy p { font-size:clamp(15px,1.5vw,20px); color:#a1a1a6; max-width:54ch; margin:0 auto 20px; }
++.show-copy a { display:inline-block; padding:11px 24px; border-radius:99px; background:#f5f5f7; color:#000; font-size:15px; font-weight:600; }
++.show-device { display:block; width:min(900px,88vw,62svh); perspective:1100px; }
++.show-device img { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:24px; box-shadow:0 40px 100px -30px rgb(150 200 160 / .35); transform:rotateX(calc(var(--my,0) * -10deg)) rotateY(calc(var(--mx,0) * 12deg)); transition:transform .25s ease-out; }
++.show.is-3d { height:calc(var(--n) * 100svh); }
++.is-3d .show-stage { position:sticky; top:0; height:100svh; overflow:hidden; perspective:1400px; }
++.is-3d .show-slide { position:absolute; inset:0; padding-top:96px; gap:24px; opacity:calc(1 - var(--a,0) * 1.5); transform:translate3d(calc(var(--d,0) * 30vw),0,calc(var(--a,0) * -700px)) rotateY(calc(var(--d,0) * -35deg)); pointer-events:none; }
++.is-3d .show-slide:not([inert]) { pointer-events:auto; }
+diff --git a/src/test/finance.test.ts b/src/test/finance.test.ts
+index 09b3746..42d1ff3 100644
+--- a/src/test/finance.test.ts
++++ b/src/test/finance.test.ts
+@@ -74,3 +74,15 @@ describe("coverage verdict (1.2x cautious benchmark)", () => {
+     expect(coverageVerdict(1.5).text).toContain("zəmanət deyil");
+   });
+ });
++
++import { growthSeries } from "@/lib/finance";
++describe("growthSeries", () => {
++  it("compounds monthly with end-of-month contributions", () => {
++    const last = growthSeries(5000, 200, 8, 10).at(-1)!;
++    expect(Math.round(last.value)).toBe(47687);
++    expect(last.invested).toBe(29000);
++  });
++  it("adds no gain at a zero rate", () => {
++    expect(growthSeries(1000, 100, 0, 2).at(-1)!.value).toBe(3400);
++  });
++});

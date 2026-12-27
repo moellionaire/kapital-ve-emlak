@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, Calculator, BookOpen } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
-import { CapitalOrb } from "@/components/site/CapitalOrb";
+const CapitalOrb = lazy(() => import("@/components/site/CapitalOrb").then((module) => ({ default: module.CapitalOrb })));
 import { Showcase3D } from "@/components/site/Showcase3D";
 import { CapitalInstrument } from "@/components/site/CapitalInstrument";
 
@@ -53,7 +54,7 @@ function Index() {
           <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
         </div>
       </div>
-      <div className="home-hero-visual"><CapitalOrb /></div>
+      <div className="home-hero-visual"><Suspense fallback={<div className="capital-orb capital-orb-fallback" aria-hidden="true" />}><CapitalOrb /></Suspense></div>
       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
     </section>
 

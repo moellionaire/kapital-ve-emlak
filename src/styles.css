@@ -1098,8 +1098,8 @@ main > article, main > div:not(.home-showcase) { min-width: 0; }
   font-size: 10px; font-weight: 750; letter-spacing: .19em; line-height: 1.5;
 }
 .section-eyebrow, .kicker { color: var(--olive); }
-main > div.min-h-screen:not(.home-showcase) { background: var(--background) !important; color: var(--foreground) !important; }
-main > div.min-h-screen:not(.home-showcase) > section:first-child {
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) { background: var(--background) !important; color: var(--foreground) !important; }
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:first-child {
   position: relative; isolation: isolate;
   background:
     radial-gradient(ellipse at 82% 20%, oklch(.52 .06 112 / .22), transparent 36%),
@@ -1107,28 +1107,28 @@ main > div.min-h-screen:not(.home-showcase) > section:first-child {
   color: oklch(.98 .008 86) !important;
   padding-block: clamp(76px, 10vw, 132px);
 }
-main > div.min-h-screen:not(.home-showcase) > section:first-child::after {
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:first-child::after {
   content: ""; position: absolute; inset: auto 0 0; height: 1px;
   background: linear-gradient(90deg, transparent, oklch(.78 .08 110 / .55), transparent);
 }
-main > div.min-h-screen:not(.home-showcase) > section:first-child h1 {
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:first-child h1 {
   max-width: 15ch; font-size: clamp(2.8rem, 6vw, 5.6rem);
   line-height: .99; letter-spacing: -.065em; font-weight: 650;
 }
-main > div.min-h-screen:not(.home-showcase) > section:first-child p { max-width: 62ch; }
-main > div.min-h-screen:not(.home-showcase) > section:not(:first-child) { padding-block: clamp(48px, 6.5vw, 88px); }
-main > div.min-h-screen:not(.home-showcase) > section:nth-child(2) { background: oklch(.955 .012 86) !important; }
-main > div.min-h-screen:not(.home-showcase) > section:nth-child(2) h2,
-main > div.min-h-screen:not(.home-showcase) > section:not(:first-child) h2 {
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:first-child p { max-width: 62ch; }
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:not(:first-child) { padding-block: clamp(48px, 6.5vw, 88px); }
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:nth-child(2) { background: oklch(.955 .012 86) !important; }
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:nth-child(2) h2,
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:not(:first-child) h2 {
   font-size: clamp(1.85rem, 3.3vw, 3rem); line-height: 1.08; letter-spacing: -.05em;
 }
-main > div.min-h-screen:not(.home-showcase) > section:not(:first-child) h3 { letter-spacing: -.025em; }
-main > div.min-h-screen:not(.home-showcase) [class*="rounded-3xl"],
-main > div.min-h-screen:not(.home-showcase) [class*="rounded-2xl"],
-main > div.min-h-screen:not(.home-showcase) [class*="rounded-xl"] {
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:not(:first-child) h3 { letter-spacing: -.025em; }
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="rounded-3xl"],
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="rounded-2xl"],
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="rounded-xl"] {
   border-radius: 18px;
 }
-main > div.min-h-screen:not(.home-showcase) [class*="shadow-sm"] {
+main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="shadow-sm"] {
   box-shadow: 0 18px 42px -32px oklch(.2 .04 255 / .38);
 }
 
@@ -1294,8 +1294,8 @@ main .studio-toolbar, main .studio-panel { border-color: var(--border); border-r
   .topic-section { grid-template-columns: 32px minmax(0,1fr); gap: 14px; }
   .topic-body { padding-inline: 18px; }
   .topic-chapters { padding-inline: 18px; }
-  main > div.min-h-screen:not(.home-showcase) > section:first-child { padding-block: 76px; }
-  main > div.min-h-screen:not(.home-showcase) > section:first-child h1 { font-size: clamp(2.7rem, 11vw, 4.4rem); }
+  main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:first-child { padding-block: 76px; }
+  main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:first-child h1 { font-size: clamp(2.7rem, 11vw, 4.4rem); }
 }
 @media (max-width: 420px) {
   .brand-name { font-size: 9px; }
@@ -1307,4 +1307,64 @@ main .studio-toolbar, main .studio-panel { border-color: var(--border); border-r
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* Long-form resources and news article detail */
+main > article {
+  max-width: 920px; margin-inline: auto;
+  padding: clamp(42px, 6vw, 82px) clamp(18px, 4vw, 36px);
+}
+main > article h1 { font-size: clamp(2.7rem, 5.5vw, 4.8rem); line-height: 1.02; letter-spacing: -.06em; }
+main > article h2 { margin-top: 2.6rem; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+main > article a { color: var(--olive); text-underline-offset: 3px; }
+main > main { background: var(--background) !important; color: var(--foreground) !important; }
+main > main > div { max-width: 900px; margin-inline: auto; }
+main > main article {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--card) !important;
+  box-shadow: 0 22px 60px -42px oklch(.2 .04 255 / .42);
+  overflow: hidden;
+}
+main > main article h1 { font-size: clamp(2.4rem, 5vw, 4.5rem); letter-spacing: -.055em; }
+main > main article p { color: var(--muted-foreground); }
+
+/* Dedicated dark 3D workspace: visual focus stays on the model, not chrome */
+.studio-shell {
+  background: #101820 !important;
+  color: #edf1f2 !important;
+  min-height: calc(100svh - 72px);
+}
+.studio-shell > header {
+  position: sticky; top: 0; z-index: 30;
+  background: rgb(19 29 39 / .94) !important;
+  border-bottom: 1px solid rgb(255 255 255 / .1) !important;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.studio-shell input, .studio-shell select, .studio-shell textarea {
+  color: #edf1f2 !important; background: #101820 !important;
+  border-color: rgb(255 255 255 / .14) !important;
+  border-radius: 9px !important;
+}
+.studio-shell input:focus, .studio-shell select:focus, .studio-shell textarea:focus {
+  border-color: #9aa982 !important; outline: 2px solid rgb(154 169 130 / .2);
+}
+.studio-shell button {
+  border-radius: 9px;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.studio-shell button:hover:not(:disabled) { transform: translateY(-1px); }
+.studio-shell button:disabled { opacity: .38; cursor: not-allowed; }
+.studio-shell [class*="border-white/10"] { border-color: rgb(255 255 255 / .12) !important; }
+.studio-shell [class*="bg-[#17212c]"] { background: #17232e !important; }
+.studio-shell [class*="bg-[#0f1720]"] { background: #0c141c !important; }
+.studio-shell [class*="text-emerald-300"] { color: #b7c5a0 !important; }
+
+/* Preserve readable contrast in dark data panels and result tiles */
+.calculator-surface [class*="bg-primary"],
+.topic-article [class*="bg-primary"] { color: var(--primary-foreground); }
+@media (max-width: 760px) {
+  main > article { padding-inline: 18px; }
+  .studio-shell { min-height: calc(100svh - 66px); }
 }

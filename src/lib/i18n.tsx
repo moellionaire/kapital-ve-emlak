@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Language = "az" | "en" | "ru";
 type Dictionary = Record<string, string>;
@@ -105,15 +105,26 @@ const I18nContext = createContext<I18nValue | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("az");
   useEffect(() => {
-    const saved = window.localStorage.getItem("milyonchu-language");
-    if (saved === "az" || saved === "en" || saved === "ru") { setLanguageState(saved); document.documentElement.lang = saved; }
+    try {
+      const saved = window.localStorage.getItem("milyonchu-language");
+      if (saved === "az" || saved === "en" || saved === "ru") {
+        setLanguageState(saved);
+        document.documentElement.lang = saved;
+      }
+    } catch {
+      // Storage can be unavailable in private or restricted browsing contexts.
+    }
   }, []);
-  const setLanguage = (next: Language) => {
+  const setLanguage = useCallback((next: Language) => {
     setLanguageState(next);
-    window.localStorage.setItem("milyonchu-language", next);
     document.documentElement.lang = next;
-  };
-  const value = useMemo(() => ({ language, setLanguage, t: (key: string) => messages[language][key] ?? messages.az[key] ?? key }), [language]);
+    try {
+      window.localStorage.setItem("milyonchu-language", next);
+    } catch {
+      // The selected language still works for this session without persistent storage.
+    }
+  }, []);
+  const value = useMemo(() => ({ language, setLanguage, t: (key: string) => messages[language][key] ?? messages.az[key] ?? key }), [language, setLanguage]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

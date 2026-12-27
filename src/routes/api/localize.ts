@@ -23,12 +23,27 @@ async function translate(value: string, target: "en" | "ru"): Promise<string> {
 async function localizeTree(value: unknown, target: "en"|"ru", parentKey="", budget:{count:number}={count:0}): Promise<unknown> {
   if (typeof value==="string") {
     if (SKIP_KEYS.has(parentKey) || /^https?:\/\//i.test(value) || /^[A-Z0-9._/-]{1,14}$/.test(value) || /^\d+(\.\d+)?%?$/.test(value)) return value;
-    if (budget.count++ >= 160) return value;
+    if (budget.count >= 80) return value;
+    budget.count += 1;
     return translate(value,target);
   }
-  if (Array.isArray(value)) return Promise.all(value.map(item=>localizeTree(item,target,parentKey,budget)));
+  if (Array.isArray(value)) {
+    const output: unknown[] = [];
+    for (let index = 0; index < value.length; index += 16) {
+      output.push(...await Promise.all(value.slice(index, index + 16).map(item => localizeTree(item, target, parentKey, budget))));
+    }
+    return output;
+  }
   if (value && typeof value==="object") {
-    const entries=await Promise.all(Object.entries(value as Record<string,unknown>).map(async ([key,item])=>[key,await localizeTree(item,target,key,budget)] as const));
+    const sourceEntries = Object.entries(value as Record<string, unknown>);
+    const entries: Array<[string, unknown]> = [];
+    for (let index = 0; index < sourceEntries.length; index += 16) {
+      const batch = sourceEntries.slice(index, index + 16);
+      entries.push(...await Promise.all(batch.map(async ([key, item]) => [
+        key,
+        await localizeTree(item, target, key, budget),
+      ] as [string, unknown])));
+    }
     return Object.fromEntries(entries);
   }
   return value;

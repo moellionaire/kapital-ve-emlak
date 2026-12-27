@@ -55,18 +55,18 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
     if (!response.ok) return { articles: [], status: "http-error", error: `HTTP ${response.status}` };
     const xml = await response.text();
     if (xml.length > 1_500_000) return { articles: [], status: "feed-too-large", error: "Feed exceeded 1.5 MB." };
-    const items = xml.match(/<(item|entry)(?:\\s[^>]*)?>[\\s\\S]*?<\\/\\1>/gi) ?? [];
+    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
     const articles = items.slice(0, 15).flatMap((item, index): Article[] => {
       const title = tag(item, "title");
       const url = getUrl(item);
-      if (!title || !/^https?:\\/\\//i.test(url)) return [];
+      if (!title || !/^https?:\/\//i.test(url)) return [];
       const summary = tag(item, "description") || tag(item, "summary") || tag(item, "content:encoded");
       const date = tag(item, "pubDate") || tag(item, "published") || tag(item, "updated");
       const parsed = Date.parse(date);
-      const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*url=["']([^"']+)["']/i)?.[1];
+      const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*url=["']([^"']+)["']/i)?.[1];
       return [{
         id: slug(title) + "-" + index + "-" + slug(feed.name),
-        title: title.replace(/\\s+-\\s+[^-]+$/, "").slice(0, 180),
+        title: title.replace(/\s+-\s+[^-]+$/, "").slice(0, 180),
         summary: summary.slice(0, 400), url, source: feed.name, category: feed.category,
         publishedAt: Number.isNaN(parsed) ? "" : new Date(parsed).toISOString(),
         ...(image ? { image } : {}), author: feed.name,
@@ -122,7 +122,7 @@ export const onRequestGet = async ({ request }: { request: Request }) => {
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  }).sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
   const params = new URL(request.url).searchParams;
   const requestedLanguage = params.get("lang") || "az";
   const target = requestedLanguage === "en" || requestedLanguage === "ru" ? requestedLanguage : "az";

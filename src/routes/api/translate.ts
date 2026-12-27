@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 const SKIP_KEYS = new Set(["id", "path", "image", "url", "ticker", "number", "formula", "icon", "tone", "to", "name"]);
 
 async function translate(value: string, target: "en" | "ru"): Promise<string> {
-  if (!value.trim() || value.length < 2 || /^https?:\\/\\//i.test(value) || /^[A-Z0-9._/-]{1,14}$/.test(value) || /^\\d+(\\.\\d+)?%?$/.test(value)) {
+  if (!value.trim() || value.length < 2 || /^https?:\/\//i.test(value) || /^[A-Z0-9._/-]{1,14}$/.test(value) || /^\d+(\.\d+)?%?$/.test(value)) {
     return value;
   }
 
@@ -31,7 +31,7 @@ async function walk(
   budget = { count: 0 },
 ): Promise<unknown> {
   if (typeof value === "string") {
-    if (SKIP_KEYS.has(key) || /^https?:\\/\\//i.test(value) || /^[A-Z0-9._/-]{1,14}$/.test(value) || /^\\d+(\\.\\d+)?%?$/.test(value)) {
+    if (SKIP_KEYS.has(key) || /^https?:\/\//i.test(value) || /^[A-Z0-9._/-]{1,14}$/.test(value) || /^\d+(\.\d+)?%?$/.test(value)) {
       return value;
     }
     if (budget.count >= 60) return value;

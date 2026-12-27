@@ -1,3 +1,4 @@
+import { extractRssItems, safeCodePoint } from "@/lib/rss";
 import { createFileRoute } from "@tanstack/react-router";
 
 type Feed = { name: string; category: string; url: string };
@@ -31,12 +32,6 @@ const FEEDS: Feed[] = [
   { name: "NVIDIA Newsroom", category: "Texnologiya və çiplər", url: "https://nvidianews.nvidia.com/rss.xml" },
   { name: "MIT Technology Review", category: "Elm və kosmos", url: "https://www.technologyreview.com/feed/" },
 ];
-
-function safeCodePoint(value: number): string {
-  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
-    ? String.fromCodePoint(value)
-    : "�";
-}
 
 function cleanXml(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -72,7 +67,7 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
     let xml: string;
     try { xml = new TextDecoder(charset).decode(bytes); }
     catch { xml = new TextDecoder("utf-8").decode(bytes); }
-    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
+    const items = extractRssItems(xml);
     const articles = items.slice(0, 12).flatMap((item, index): Article[] => {
       const title = readTag(item, "title");
       const url = readLink(item);

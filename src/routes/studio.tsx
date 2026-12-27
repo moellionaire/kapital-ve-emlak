@@ -45,7 +45,7 @@ const presets: { name: string; color: string; texture: Mat["texture"] }[] = [
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-export const Route = createFileRoute("/studio")({ component: StudioPage });
+export const Route = createFileRoute("/studio")({ head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }, { title: "3D Studio | MILYONCHU" }] }), component: StudioPage });
 
 function StudioPage() {
   const [project, setProject] = useState<Project>(() => createProject());
@@ -68,6 +68,12 @@ function StudioPage() {
   const importRef = useRef<HTMLInputElement>(null);
   const exportRef = useRef<THREE.Group>(null);
   const selected = project.items.find((item) => item.id === selectedId) ?? null;
+  const shell = project.shell;
+  const roomShell = shell.type === "room" ? shell : null;
+  const facadeShell = shell.type === "facade" ? shell : null;
+  const yardShell = shell.type === "yard" ? shell : null;
+  const commercialShell = shell.type === "commercial" ? shell : null;
+  const shellWithHeight = "height" in shell ? shell : null;
   useEffect(() => {
     if (!playing) return;
     const step = 1 / Math.max(1, project.anim.fps);
@@ -336,16 +342,130 @@ function StudioPage() {
             </> : <div className="rounded-lg border border-dashed border-white/15 p-5 text-center text-sm text-slate-400"><Layers3 className="mx-auto mb-2 size-7 opacity-50"/>Səhnədə obyekt seçin və ya soldakı kitabxanadan əlavə edin.</div>}
           </div> : <div className="space-y-5 p-4">
             <div><h2 className="mb-3 text-sm font-semibold">Səhnə tipi</h2><div className="grid grid-cols-2 gap-2">{([{type:"room",label:"Otaq"},{type:"facade",label:"Fasad"},{type:"yard",label:"Həyət"},{type:"commercial",label:"Kommersiya"}] as const).map((s) => <button key={s.type} onClick={() => changeShell(s.type)} className={`rounded-md border px-3 py-2 text-sm ${project.shell.type === s.type ? "border-emerald-400 bg-emerald-400/10 text-emerald-200" : "border-white/10 bg-[#202c38]"}`}>{s.label}</button>)}</div></div>
-            <div><h2 className="mb-2 text-sm font-semibold">Ölçülər (metr)</h2><div className="grid grid-cols-2 gap-2"><Field label="En" type="number" value={String(project.shell.width)} onChange={(v) => commit({ ...project, shell: { ...project.shell, width: clamp(Number(v), 2, 80) } as Shell })}/><Field label="Dərinlik" type="number" value={String(project.shell.depth)} onChange={(v) => commit({ ...project, shell: { ...project.shell, depth: clamp(Number(v), 2, 80) } as Shell })}/>{("height" in project.shell) && <Field label="Hündürlük" type="number" value={String(project.shell.height)} onChange={(v) => commit({ ...project, shell: { ...project.shell, height: clamp(Number(v), 2, 12) } as Shell })} />}</div></div>
-            {project.shell.type === "room" && <div><h2 className="mb-2 text-sm font-semibold">Qapı və pəncərə</h2><div className="grid grid-cols-2 gap-2"><button onClick={() => addOpening("door")} className="studio-action justify-center">+ Qapı</button><button onClick={() => addOpening("window")} className="studio-action justify-center">+ Pəncərə</button></div><div className="mt-2 space-y-2">{project.shell.openings.map((opening) => <div key={opening.id} className="flex items-center justify-between rounded-md bg-[#202c38] px-3 py-2 text-xs"><span>{opening.kind === "door" ? "Qapı" : "Pəncərə"} · {opening.width} × {opening.height} m</span><button onClick={() => removeOpening(opening.id)} className="text-rose-300 hover:text-rose-200">Sil</button></div>)}</div></div>}{project.shell.type === "room" && <div><h2 className="mb-2 text-sm font-semibold">Otaq materialları</h2><div className="grid grid-cols-2 gap-3"><label className="text-xs text-slate-400">Döşəmə<input type="color" value={project.shell.floor.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, floor: { ...project.shell.floor, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label><label className="text-xs text-slate-400">Divarlar<input type="color" value={project.shell.walls.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, walls: { ...project.shell.walls, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label></div></div>}
-            {project.shell.type === "commercial" && <div><h2 className="mb-2 text-sm font-semibold">Səth materialları</h2><div className="grid grid-cols-2 gap-3"><label className="text-xs text-slate-400">Döşəmə<input type="color" value={project.shell.floor.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, floor: { ...project.shell.floor, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label><label className="text-xs text-slate-400">Divarlar<input type="color" value={project.shell.walls.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, walls: { ...project.shell.walls, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label></div></div>}
-            {project.shell.type === "facade" && <div><h2 className="mb-2 text-sm font-semibold">Fasad materialı</h2><label className="text-xs text-slate-400">Xarici divar<input type="color" value={project.shell.wall.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, wall: { ...project.shell.wall, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label></div>}
-            {project.shell.type === "yard" && <div><h2 className="mb-2 text-sm font-semibold">Landşaft materialları</h2><div className="grid grid-cols-2 gap-3"><label className="text-xs text-slate-400">Yaşıllıq<input type="color" value={project.shell.lawn.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, lawn: { ...project.shell.lawn, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label><label className="text-xs text-slate-400">Örtük<input type="color" value={project.shell.paving.color} onChange={(e) => commit({ ...project, shell: { ...project.shell, paving: { ...project.shell.paving, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent"/></label></div></div>}
-            <div><h2 className="mb-2 text-sm font-semibold">Mühit və işıq</h2><label className="mb-1 block text-xs text-slate-400">Mühit</label><select value={project.env.sky} onChange={(e) => commit({ ...project, env: { ...project.env, sky: e.target.value as Env["sky"] } })} className="studio-select"><option value="studio">Studia</option><option value="day">Gündüz</option><option value="night">Gecə</option></select><label className="mb-1 mt-3 block text-xs text-slate-400">Günün saatı: {project.env.sunHour.toFixed(1)}:00</label><input type="range" min="0" max="23.5" step="0.5" value={project.env.sunHour} onChange={(e) => commit({ ...project, env: { ...project.env, sunHour: Number(e.target.value) } })} className="w-full accent-emerald-400"/><label className="mb-1 mt-3 block text-xs text-slate-400">Günəş gücü: {project.env.sunStrength.toFixed(1)}</label><input type="range" min="0" max="5" step="0.1" value={project.env.sunStrength} onChange={(e) => commit({ ...project, env: { ...project.env, sunStrength: Number(e.target.value) } })} className="w-full accent-emerald-400"/><label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.env.shadows} onChange={(e) => commit({ ...project, env: { ...project.env, shadows: e.target.checked } })}/> Kölgələr</label></div>
-            {project.shell.type === "facade" && <div><h2 className="mb-2 text-sm font-semibold">Fasad parametrləri</h2><div className="grid grid-cols-2 gap-2"><Field label="Mərtəbə sayı" type="number" value={String(project.shell.floors)} onChange={(v) => commit({ ...project, shell: { ...project.shell, floors: clamp(Math.round(Number(v)), 1, 30) } })}/><Field label="Pəncərə sayı / mərtəbə" type="number" value={String(project.shell.windowsPerFloor)} onChange={(v) => commit({ ...project, shell: { ...project.shell, windowsPerFloor: clamp(Math.round(Number(v)), 1, 20) } })}/></div><label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.shell.balconies} onChange={(e) => commit({ ...project, shell: { ...project.shell, balconies: e.target.checked } })}/> Balkonlar</label></div>}
-            {project.shell.type === "yard" && <div><h2 className="mb-2 text-sm font-semibold">Həyət elementləri</h2><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={project.shell.pool} onChange={(e) => commit({ ...project, shell: { ...project.shell, pool: e.target.checked } })}/> Hovuz</label><label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.shell.fence} onChange={(e) => commit({ ...project, shell: { ...project.shell, fence: e.target.checked } })}/> Hasar</label></div>}
-            {project.shell.type === "commercial" && <div><h2 className="mb-2 text-sm font-semibold">Kommersiya vitrini</h2><label className="mb-1 block text-xs text-slate-400">Şüşələnmə: {Math.round(project.shell.glazing * 100)}%</label><input type="range" min="0.2" max="1" step="0.05" value={project.shell.glazing} onChange={(e) => commit({ ...project, shell: { ...project.shell, glazing: Number(e.target.value) } })} className="w-full accent-emerald-400"/><label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={project.shell.counter} onChange={(e) => commit({ ...project, shell: { ...project.shell, counter: e.target.checked } })}/> Kassa piştaxtası</label></div>}
-            <div className="rounded-lg bg-[#202c38] p-3"><div className="text-xs text-slate-400">Hesablanan sahə</div><div className="mt-1 text-2xl font-semibold">{formatNumber(project.shell.width * project.shell.depth, 2)} m²</div><div className="mt-1 text-xs text-slate-400">Təxmini daxili döşəmə sahəsi</div></div>
+            <div>
+              <h2 className="mb-2 text-sm font-semibold">Ölçülər (metr)</h2>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="En" type="number" value={String(shell.width)} onChange={(v) => commit({ ...project, shell: { ...shell, width: clamp(Number(v), 2, 80) } })} />
+                <Field label="Dərinlik" type="number" value={String(shell.depth)} onChange={(v) => commit({ ...project, shell: { ...shell, depth: clamp(Number(v), 2, 80) } })} />
+                {shellWithHeight ? <Field label="Hündürlük" type="number" value={String(shellWithHeight.height)} onChange={(v) => commit({ ...project, shell: { ...shellWithHeight, height: clamp(Number(v), 2, 12) } })} /> : null}
+              </div>
+            </div>
+            {roomShell ? (
+              <>
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Qapı və pəncərə</h2>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button onClick={() => addOpening("door")} className="studio-action justify-center">+ Qapı</button>
+                    <button onClick={() => addOpening("window")} className="studio-action justify-center">+ Pəncərə</button>
+                  </div>
+                  <div className="mt-2 space-y-2">
+                    {roomShell.openings.map((opening) => (
+                      <div key={opening.id} className="flex items-center justify-between rounded-md bg-[#202c38] px-3 py-2 text-xs">
+                        <span>{opening.kind === "door" ? "Qapı" : "Pəncərə"} · {opening.width} × {opening.height} m</span>
+                        <button onClick={() => removeOpening(opening.id)} className="text-rose-300 hover:text-rose-200">Sil</button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Otaq materialları</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-xs text-slate-400">Döşəmə
+                      <input type="color" value={roomShell.floor.color} onChange={(e) => commit({ ...project, shell: { ...roomShell, floor: { ...roomShell.floor, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                    </label>
+                    <label className="text-xs text-slate-400">Divarlar
+                      <input type="color" value={roomShell.walls.color} onChange={(e) => commit({ ...project, shell: { ...roomShell, walls: { ...roomShell.walls, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                    </label>
+                  </div>
+                </div>
+              </>
+            ) : null}
+            {commercialShell ? (
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Səth materialları</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs text-slate-400">Döşəmə
+                    <input type="color" value={commercialShell.floor.color} onChange={(e) => commit({ ...project, shell: { ...commercialShell, floor: { ...commercialShell.floor, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                  </label>
+                  <label className="text-xs text-slate-400">Divarlar
+                    <input type="color" value={commercialShell.walls.color} onChange={(e) => commit({ ...project, shell: { ...commercialShell, walls: { ...commercialShell.walls, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                  </label>
+                </div>
+              </div>
+            ) : null}
+            {facadeShell ? (
+              <>
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Fasad materialı</h2>
+                  <label className="text-xs text-slate-400">Xarici divar
+                    <input type="color" value={facadeShell.wall.color} onChange={(e) => commit({ ...project, shell: { ...facadeShell, wall: { ...facadeShell.wall, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                  </label>
+                </div>
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Fasad parametrləri</h2>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Field label="Mərtəbə sayı" type="number" value={String(facadeShell.floors)} onChange={(v) => commit({ ...project, shell: { ...facadeShell, floors: clamp(Math.round(Number(v)), 1, 30) } })} />
+                    <Field label="Pəncərə sayı / mərtəbə" type="number" value={String(facadeShell.windowsPerFloor)} onChange={(v) => commit({ ...project, shell: { ...facadeShell, windowsPerFloor: clamp(Math.round(Number(v)), 1, 20) } })} />
+                  </div>
+                  <label className="mt-3 flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={facadeShell.balconies} onChange={(e) => commit({ ...project, shell: { ...facadeShell, balconies: e.target.checked } })} /> Balkonlar
+                  </label>
+                </div>
+              </>
+            ) : null}
+            {yardShell ? (
+              <>
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Landşaft materialları</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-xs text-slate-400">Yaşıllıq
+                      <input type="color" value={yardShell.lawn.color} onChange={(e) => commit({ ...project, shell: { ...yardShell, lawn: { ...yardShell.lawn, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                    </label>
+                    <label className="text-xs text-slate-400">Örtük
+                      <input type="color" value={yardShell.paving.color} onChange={(e) => commit({ ...project, shell: { ...yardShell, paving: { ...yardShell.paving, color: e.target.value } } })} className="mt-1 h-9 w-full cursor-pointer rounded bg-transparent" />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <h2 className="mb-2 text-sm font-semibold">Həyət elementləri</h2>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={yardShell.pool} onChange={(e) => commit({ ...project, shell: { ...yardShell, pool: e.target.checked } })} /> Hovuz
+                  </label>
+                  <label className="mt-2 flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={yardShell.fence} onChange={(e) => commit({ ...project, shell: { ...yardShell, fence: e.target.checked } })} /> Hasar
+                  </label>
+                </div>
+              </>
+            ) : null}
+            <div>
+              <h2 className="mb-2 text-sm font-semibold">Mühit və işıq</h2>
+              <label className="mb-1 block text-xs text-slate-400">Mühit</label>
+              <select value={project.env.sky} onChange={(e) => commit({ ...project, env: { ...project.env, sky: e.target.value as Env["sky"] } })} className="studio-select">
+                <option value="studio">Studia</option><option value="day">Gündüz</option><option value="night">Gecə</option>
+              </select>
+              <label className="mb-1 mt-3 block text-xs text-slate-400">Günün saatı: {project.env.sunHour.toFixed(1)}:00</label>
+              <input type="range" min="0" max="23.5" step="0.5" value={project.env.sunHour} onChange={(e) => commit({ ...project, env: { ...project.env, sunHour: Number(e.target.value) } })} className="w-full accent-emerald-400" />
+              <label className="mb-1 mt-3 block text-xs text-slate-400">Günəş gücü: {project.env.sunStrength.toFixed(1)}</label>
+              <input type="range" min="0" max="5" step="0.1" value={project.env.sunStrength} onChange={(e) => commit({ ...project, env: { ...project.env, sunStrength: Number(e.target.value) } })} className="w-full accent-emerald-400" />
+              <label className="mt-3 flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={project.env.shadows} onChange={(e) => commit({ ...project, env: { ...project.env, shadows: e.target.checked } })} /> Kölgələr
+              </label>
+            </div>
+            {commercialShell ? (
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Kommersiya vitrini</h2>
+                <label className="mb-1 block text-xs text-slate-400">Şüşələnmə: {Math.round(commercialShell.glazing * 100)}%</label>
+                <input type="range" min="0.2" max="1" step="0.05" value={commercialShell.glazing} onChange={(e) => commit({ ...project, shell: { ...commercialShell, glazing: Number(e.target.value) } })} className="w-full accent-emerald-400" />
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={commercialShell.counter} onChange={(e) => commit({ ...project, shell: { ...commercialShell, counter: e.target.checked } })} /> Kassa piştaxtası
+                </label>
+              </div>
+            ) : null}
+            <div className="rounded-lg bg-[#202c38] p-3">
+              <div className="text-xs text-slate-400">Hesablanan sahə</div>
+              <div className="mt-1 text-2xl font-semibold">{formatNumber(shell.width * shell.depth, 2)} m²</div>
+              <div className="mt-1 text-xs text-slate-400">Təxmini daxili döşəmə sahəsi</div>
+            </div>
             <button onClick={() => { const shot = { id: uid(), name: `Kamera ${project.shots.length + 1}`, position: [9, 7, 10] as Vec3, target: [0, 1, 0] as Vec3 }; commit({ ...project, shots: [...project.shots, shot] }); }} className="studio-action w-full justify-center"><Camera size={15}/> Kamera nöqtəsi əlavə et</button>
           </div>}
         </aside>
@@ -358,7 +478,7 @@ function Field({ label, value, onChange, type = "text" }: { label: string; value
   return <label className="block min-w-0"><span className="mb-1 block text-xs text-slate-400">{label}</span><input type={type} value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-md border border-white/10 bg-[#0f1720] px-3 py-2 text-sm outline-none focus:border-emerald-400"/></label>;
 }
 function VectorFields({ values, onChange, step = 0.1 }: { values: Vec3; onChange: (v: Vec3) => void; step?: number }) {
-  return <div className="grid grid-cols-3 gap-1.5">{(["X","Y","Z"] as const).map((axis, i) => <label key={axis} className="min-w-0"><span className="mb-1 block text-[10px] text-slate-500">{axis}</span><input type="number" step={step} value={Number(values[i].toFixed(2))} onChange={(e) => { const next = [...values] as Vec3; next[i] = Number(e.target.value); onChange(next); }} className="w-full min-w-0 rounded border border-white/10 bg-[#0f1720] px-2 py-2 text-xs"/></label>)}</div>;
+  return <div className="grid grid-cols-3 gap-1.5">{(["X","Y","Z"] as const).map((axis, i) => <label key={axis} className="min-w-0"><span className="mb-1 block text-[10px] text-slate-500">{axis}</span><input type="number" step={step} value={Number((values[i] ?? 0).toFixed(2))} onChange={(e) => { const next = [...values] as Vec3; next[i] = Number(e.target.value); onChange(next); }} className="w-full min-w-0 rounded border border-white/10 bg-[#0f1720] px-2 py-2 text-xs"/></label>)}</div>;
 }
 
 function CameraController({ preset, shellHeight, onReady }: { preset: "perspective" | "top" | "front"; shellHeight: number; onReady: (camera: THREE.Camera) => void }) {

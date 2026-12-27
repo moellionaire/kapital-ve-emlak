@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
 import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, Calculator, BookOpen } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
-import { CapitalOrb } from "@/components/site/CapitalOrb";
+const CapitalOrb = lazy(() => import("@/components/site/CapitalOrb").then((module) => ({ default: module.CapitalOrb })));
 import { Showcase3D } from "@/components/site/Showcase3D";
 import { CapitalInstrument } from "@/components/site/CapitalInstrument";
 
@@ -11,7 +12,7 @@ const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İnvestisiya, maliyyə, texnologiya, biznes və daşınmaz əmlak haqqında müstəqil araşdırma və bilik platforması.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/" }], meta: [
     { title: TITLE }, { name: "description", content: DESCRIPTION },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESCRIPTION },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
@@ -26,7 +27,7 @@ const features = [
   { eyebrow: "DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
   { eyebrow: "MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
   { eyebrow: "ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-];
+] satisfies Parameters<typeof Showcase3D>[0]["items"];
 
 const homeCopy = {
   heroCta: "Platformanı kəşf et", explore: "Son xəbərlərə bax", index: "İNVESTİSİYA / TEXNOLOGİYA / BİZNES",
@@ -53,7 +54,7 @@ function Index() {
           <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
         </div>
       </div>
-      <div className="home-hero-visual"><CapitalOrb /></div>
+      <div className="home-hero-visual"><Suspense fallback={<div className="capital-orb capital-orb-fallback" aria-hidden="true" />}><CapitalOrb /></Suspense></div>
       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
     </section>
 

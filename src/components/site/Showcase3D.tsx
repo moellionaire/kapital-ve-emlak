@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 
-type Item = { eyebrow: string; title: string; copy: string; cta: string; to: "/investisiya" | "/xeberler" | "/sirket" | "/dasinmaz-emlak" | "/memarliq" | "/investor"; image: string };
+type Item = { eyebrow: string; title: string; copy: string; cta: string; to: "/investisiya" | "/xeberler" | "/sirket" | "/dasinmaz-emlak" | "/memarliq" | "/investor"; image: string; tone?: "light" | "dark" };
 
 export function Showcase3D({ items }: { items: Item[] }) {
   const ref = useRef<HTMLElement>(null);
@@ -16,7 +16,8 @@ export function Showcase3D({ items }: { items: Item[] }) {
       frame = 0;
       const box = el.getBoundingClientRect();
       const span = box.height - window.innerHeight;
-      const p = Math.min(1, Math.max(0, -box.top / span)) * (slides.length - 1);
+      const progress = span > 0 ? Math.min(1, Math.max(0, -box.top / span)) : 0;
+      const p = progress * Math.max(0, slides.length - 1);
       slides.forEach((slide, i) => {
         const d = i - p;
         slide.style.setProperty("--d", String(d));
@@ -44,7 +45,7 @@ export function Showcase3D({ items }: { items: Item[] }) {
   };
 
   return (
-    <section id="keshf-et" ref={ref} className="show" style={{ "--n": items.length } as CSSProperties}>
+    <section id="keshf-et" ref={ref} className="show" aria-label="MILYONCHU əsas bölmələri" style={{ "--n": items.length } as CSSProperties}>
       <div className="show-stage">
         {items.map((f) => (
           <article key={f.to} className="show-slide">
@@ -54,7 +55,16 @@ export function Showcase3D({ items }: { items: Item[] }) {
               <p>{f.copy}</p>
               <Link to={f.to}>{f.cta}</Link>
             </div>
-            <Link to={f.to} className="show-device" aria-label={f.cta} onPointerMove={tilt}>
+            <Link
+              to={f.to}
+              className="show-device"
+              aria-label={f.cta}
+              onPointerMove={tilt}
+              onPointerLeave={(e) => {
+                e.currentTarget.style.setProperty("--mx", "0");
+                e.currentTarget.style.setProperty("--my", "0");
+              }}
+            >
               <img src={f.image} alt="" loading="lazy" />
             </Link>
           </article>

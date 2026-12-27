@@ -10,7 +10,7 @@ type Article = {
 };
 
 export const Route = createFileRoute("/xeberler/$slug")({
-  head: () => ({ meta: [{ title: "MILYONCHU | Xəbər" }, { name: "description", content: "MILYONCHU redaksiyasının maliyyə və texnologiya xəbərləri." }] }),
+  head: () => ({ meta: [{ title: "MILYONCHU | Xəbər" }, { name: "description", content: "MILYONCHU redaksiyasının maliyyə və texnologiya xəbərləri." }, { name: "robots", content: "noindex, follow" }] }),
   component: ArticlePage,
 });
 

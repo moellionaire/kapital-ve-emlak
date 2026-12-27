@@ -1,12 +1,13 @@
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, MeshDistortMaterial, OrbitControls, RoundedBox } from "@react-three/drei";
 import type { Mesh } from "three";
 
-function Core() {
+function Core({ reducedMotion }: { reducedMotion: boolean }) {
   const core = useRef<Mesh>(null);
   const ring = useRef<Mesh>(null);
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     if (core.current) {
       core.current.rotation.y += delta * 0.16;
       core.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.22) * 0.12;
@@ -25,11 +26,22 @@ function Core() {
 }
 
 export function CapitalOrb() {
-  return <div className="capital-orb" aria-label="Interactive three-dimensional abstract financial sculpture">
-    <Canvas dpr={[1,1.5]} camera={{position:[0,0,6.8],fov:38}} gl={{alpha:true,antialias:true}}>
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  return <div className="capital-orb" role="img" aria-label="Interactive three-dimensional abstract financial sculpture">
+    <Canvas dpr={[1,1.5]} frameloop={reducedMotion ? "demand" : "always"} camera={{position:[0,0,6.8],fov:38}} gl={{alpha:true,antialias:true}}>
       <ambientLight intensity={0.75}/><directionalLight position={[4,5,5]} intensity={2.2}/><pointLight position={[-4,-2,3]} color="#8db8ad" intensity={18}/>
-      <Suspense fallback={null}><Core/><Environment preset="studio"/></Suspense>
-      <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={Math.PI/2.8} maxPolarAngle={Math.PI/1.8} autoRotate autoRotateSpeed={0.42}/>
+      <Core reducedMotion={reducedMotion}/>
+      <Suspense fallback={null}><Environment preset="studio"/></Suspense>
+      <OrbitControls enablePan={false} enableZoom={false} minPolarAngle={Math.PI/2.8} maxPolarAngle={Math.PI/1.8} autoRotate={!reducedMotion} autoRotateSpeed={0.42}/>
     </Canvas>
     <span className="capital-orb-caption">CAPITAL / IN MOTION</span>
   </div>;

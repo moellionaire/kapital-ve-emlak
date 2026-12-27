@@ -44,7 +44,7 @@ export function OfferCompare() {
       <div className="mt-4 space-y-4">
         <FieldGrid>
           <NumberField id={`o-${name}-rate`} label="İllik faiz" value={o.rate} onChange={(v) => set({ ...o, rate: v })} suffix="%" max={100} />
-          <NumberField id={`o-${name}-years`} label="Müddət" value={o.years} onChange={(v) => set({ ...o, years: v })} suffix="il" max={40} />
+          <NumberField id={`o-${name}-years`} label="Müddət" value={o.years} onChange={(v) => set({ ...o, years: v })} suffix="il" min={1} max={40} />
           <NumberField id={`o-${name}-fee`} label="Birdəfəlik komissiya" value={o.feePct} onChange={(v) => set({ ...o, feePct: v })} suffix="%" max={100} />
           <NumberField id={`o-${name}-monthly`} label="Aylıq sığorta və xidmət" value={o.monthly} onChange={(v) => set({ ...o, monthly: v })} suffix="₼" />
         </FieldGrid>

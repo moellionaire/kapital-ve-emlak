@@ -1,11 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Language = "az" | "en" | "ru";
 type Dictionary = Record<string, string>;
 
 const messages: Record<Language, Dictionary> = {
   az: {
-    home:"Ana səhifə", homeTitle:"Kapitalı anlayın. Gələcəyi kəşf edin.", homeSubtitle:"İnvestisiya, texnologiya, biznes və əmlak dünyasına daha aydın baxış.", introTitle:"Dəyişən dünyada daha məlumatlı qərarlar verin.", introText:"Maliyyə və investisiyadan texnologiya və biznesə qədər. Araşdırın, müqayisə edin, öyrənin və ideyaları real qərarlara çevirin.", mortgage:"İpoteka", property:"Daşınmaz əmlak", investing:"İnvestisiya", company:"Şirkət",
+    navigation:"Əsas naviqasiya", menuOpen:"Menyunu aç", menuClose:"Menyunu bağla", home:"Ana səhifə", homeTitle:"Kapitalı anlayın. Gələcəyi kəşf edin.", homeSubtitle:"İnvestisiya, texnologiya, biznes və əmlak dünyasına daha aydın baxış.", introTitle:"Dəyişən dünyada daha məlumatlı qərarlar verin.", introText:"Maliyyə və investisiyadan texnologiya və biznesə qədər. Araşdırın, müqayisə edin, öyrənin və ideyaları real qərarlara çevirin.", mortgage:"İpoteka", property:"Daşınmaz əmlak", investing:"İnvestisiya", company:"Şirkət",
     investor:"Investor", calculators:"Kalkulyatorlar", news:"Xəbərlər", architecture:"Memarlıq & dizayn", sources:"Mənbələr",
     explore:"KƏŞF EDİN", tools:"ALƏTLƏR", mortgageCalc:"İpoteka kalkulyatoru", rentalYield:"Kirayə gəlirliliyi",
     projectAnalysis:"NPV / IRR analizi", renovationCalc:"Renovasiya kalkulyatoru", newsroom:"Xəbər mərkəzi",
@@ -36,7 +36,7 @@ const messages: Record<Language, Dictionary> = {
     etf:"ETF", verify:"İzləmə siyahısı / dəqiqləşdirilməli", aiCompanies:"AI şirkətləri", spaceTech:"Kosmik texnologiyalar", featuredCompanies:"ŞİRKƏTLƏRİN İCMALI",
   },
   en: {
-    home:"Home", homeTitle:"Understand capital. Explore the future.", homeSubtitle:"A clearer view of investing, technology, business and real estate.", introTitle:"Make better-informed decisions in a changing world.", introText:"From finance and investing to technology and business. Explore, compare, learn and turn ideas into informed decisions.", mortgage:"Mortgage", property:"Real Estate", investing:"Investing", company:"Business",
+    navigation:"Main navigation", menuOpen:"Open menu", menuClose:"Close menu", home:"Home", homeTitle:"Understand capital. Explore the future.", homeSubtitle:"A clearer view of investing, technology, business and real estate.", introTitle:"Make better-informed decisions in a changing world.", introText:"From finance and investing to technology and business. Explore, compare, learn and turn ideas into informed decisions.", mortgage:"Mortgage", property:"Real Estate", investing:"Investing", company:"Business",
     investor:"Investor", calculators:"Calculators", news:"News", architecture:"Architecture & Design", sources:"Sources",
     explore:"EXPLORE", tools:"TOOLS", mortgageCalc:"Mortgage calculator", rentalYield:"Rental yield",
     projectAnalysis:"NPV / IRR analysis", renovationCalc:"Renovation calculator", newsroom:"Newsroom",
@@ -67,7 +67,7 @@ const messages: Record<Language, Dictionary> = {
     etf:"ETF", verify:"Watchlist / verification needed", aiCompanies:"AI companies", spaceTech:"Space technology", featuredCompanies:"COMPANY OVERVIEW",
   },
   ru: {
-    home:"Главная", homeTitle:"Понимайте капитал. Исследуйте будущее.", homeSubtitle:"Более ясный взгляд на инвестиции, технологии, бизнес и недвижимость.", introTitle:"Принимайте более обоснованные решения в меняющемся мире.", introText:"От финансов и инвестиций до технологий и бизнеса. Изучайте, сравнивайте, учитесь и превращайте идеи в осознанные решения.", mortgage:"Ипотека", property:"Недвижимость", investing:"Инвестиции", company:"Бизнес",
+    navigation:"Основная навигация", menuOpen:"Открыть меню", menuClose:"Закрыть меню", home:"Главная", homeTitle:"Понимайте капитал. Исследуйте будущее.", homeSubtitle:"Более ясный взгляд на инвестиции, технологии, бизнес и недвижимость.", introTitle:"Принимайте более обоснованные решения в меняющемся мире.", introText:"От финансов и инвестиций до технологий и бизнеса. Изучайте, сравнивайте, учитесь и превращайте идеи в осознанные решения.", mortgage:"Ипотека", property:"Недвижимость", investing:"Инвестиции", company:"Бизнес",
     investor:"Инвестор", calculators:"Калькуляторы", news:"Новости", architecture:"Архитектура и дизайн", sources:"Источники",
     explore:"РАЗДЕЛЫ", tools:"ИНСТРУМЕНТЫ", mortgageCalc:"Ипотечный калькулятор", rentalYield:"Доходность аренды",
     projectAnalysis:"Анализ NPV / IRR", renovationCalc:"Калькулятор ремонта", newsroom:"Центр новостей",
@@ -105,15 +105,26 @@ const I18nContext = createContext<I18nValue | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("az");
   useEffect(() => {
-    const saved = window.localStorage.getItem("milyonchu-language");
-    if (saved === "az" || saved === "en" || saved === "ru") { setLanguageState(saved); document.documentElement.lang = saved; }
+    try {
+      const saved = window.localStorage.getItem("milyonchu-language");
+      if (saved === "az" || saved === "en" || saved === "ru") {
+        setLanguageState(saved);
+        document.documentElement.lang = saved;
+      }
+    } catch {
+      // Storage can be unavailable in private or restricted browsing contexts.
+    }
   }, []);
-  const setLanguage = (next: Language) => {
+  const setLanguage = useCallback((next: Language) => {
     setLanguageState(next);
-    window.localStorage.setItem("milyonchu-language", next);
     document.documentElement.lang = next;
-  };
-  const value = useMemo(() => ({ language, setLanguage, t: (key: string) => messages[language][key] ?? messages.az[key] ?? key }), [language]);
+    try {
+      window.localStorage.setItem("milyonchu-language", next);
+    } catch {
+      // The selected language still works for this session without persistent storage.
+    }
+  }, []);
+  const value = useMemo(() => ({ language, setLanguage, t: (key: string) => messages[language][key] ?? messages.az[key] ?? key }), [language, setLanguage]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 

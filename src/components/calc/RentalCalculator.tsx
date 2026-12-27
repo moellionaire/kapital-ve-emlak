@@ -75,11 +75,12 @@ export function RentalCalculator() {
                   value={equity}
                   onChange={setEquity}
                   suffix="₼"
+                  max={price}
                   hint="İlkin ödəniş və alış zamanı qoyduğunuz digər vəsait."
                 />
                 <FieldGrid>
                   <NumberField id="r-rate" label="İllik faiz" value={rate} onChange={setRate} suffix="%" max={100} />
-                  <NumberField id="r-years" label="Müddət" value={years} onChange={setYears} suffix="il" max={40} />
+                  <NumberField id="r-years" label="Müddət" value={years} onChange={setYears} suffix="il" min={1} max={40} />
                 </FieldGrid>
               </div>
             ) : (

@@ -13,7 +13,6 @@ import { useEffect, type ReactNode } from "react";
 
 import { SiteFooter, SiteHeader } from "../components/site/SiteChrome";
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider } from "../lib/i18n";
 
 function NotFoundComponent() {
@@ -41,10 +40,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -85,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "MILYONCHU" },
+      { name: "theme-color", content: "#142235" },
       {
         name: "description",
         content: "Maliyyə, investisiya, daşınmaz əmlak və biznes mövzularında inkişaf edən müstəqil platforma.",

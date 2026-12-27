@@ -12,21 +12,41 @@ export function Showcase3D({ items }: { items: Item[] }) {
     el.classList.add("is-3d");
     const slides = Array.from(el.querySelectorAll<HTMLElement>(".show-slide"));
     let frame = 0;
-    const update = () => {
-      frame = 0;
+    let currentProgress = 0;
+    let targetProgress = 0;
+    const readProgress = () => {
       const box = el.getBoundingClientRect();
       const span = box.height - window.innerHeight;
-      const progress = span > 0 ? Math.min(1, Math.max(0, -box.top / span)) : 0;
+      targetProgress = span > 0 ? Math.min(1, Math.max(0, -box.top / span)) : 0;
+    };
+    const paint = (progress: number) => {
       const p = progress * Math.max(0, slides.length - 1);
       slides.forEach((slide, i) => {
         const d = i - p;
+        const distance = Math.min(1, Math.abs(d));
         slide.style.setProperty("--d", String(d));
-        slide.style.setProperty("--a", String(Math.min(1, Math.abs(d))));
-        slide.inert = Math.abs(d) > 0.5;
+        slide.style.setProperty("--a", String(distance));
+        slide.inert = distance > 0.52;
       });
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    const animate = () => {
+      currentProgress += (targetProgress - currentProgress) * 0.14;
+      paint(currentProgress);
+      if (Math.abs(targetProgress - currentProgress) > 0.001) {
+        frame = requestAnimationFrame(animate);
+      } else {
+        currentProgress = targetProgress;
+        paint(currentProgress);
+        frame = 0;
+      }
+    };
+    const onScroll = () => {
+      readProgress();
+      if (!frame) frame = requestAnimationFrame(animate);
+    };
+    readProgress();
+    currentProgress = targetProgress;
+    paint(currentProgress);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {

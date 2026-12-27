@@ -56,6 +56,7 @@ function Index() {
       </div>
       <div className="home-hero-visual"><Suspense fallback={<div className="capital-orb capital-orb-fallback" aria-hidden="true" />}><CapitalOrb /></Suspense></div>
       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
+      <div className="hero-scroll-cue" aria-hidden="true"><span>AŞAĞI KEŞF ET</span><i /></div>
     </section>
 
     <CapitalInstrument />

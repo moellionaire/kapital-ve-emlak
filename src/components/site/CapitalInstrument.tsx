@@ -17,7 +17,7 @@ export function CapitalInstrument() {
   const last = data[data.length - 1]!;
   const max = Math.max(last.value, 1);
   const line = (key: "value" | "invested") =>
-    data.map((d, i) => \`\${i ? "L" : "M"}\${(d.year / v.years) * 600},\${236 - (d[key] / max) * 220}\`).join(" ");
+    data.map((d, i) => `${i ? "L" : "M"}${(d.year / v.years) * 600},${236 - (d[key] / max) * 220}`).join(" ");
   const fields = [
     ["start", 0, 100000, 500], ["monthly", 0, 5000, 50], ["rate", 0, 20, 0.5], ["years", 1, 40, 1],
   ] as const;
@@ -28,7 +28,7 @@ export function CapitalInstrument() {
         <h2>{c.title}</h2>
         {fields.map(([key, min, to, step]) => (
           <label key={key}>
-            <span>{c[key]}<b>{key === "rate" ? \`\${String(v.rate).replace(".", ",")}%\` : key === "years" ? v.years : formatAzn(v[key])}</b></span>
+            <span>{c[key]}<b>{key === "rate" ? `${String(v.rate).replace(".", ",")}%` : key === "years" ? v.years : formatAzn(v[key])}</b></span>
             <input type="range" min={min} max={to} step={step} value={v[key]} onChange={(e) => setV({ ...v, [key]: Number(e.target.value) })} />
           </label>
         ))}
@@ -37,7 +37,7 @@ export function CapitalInstrument() {
         <span>{c.total}</span>
         <output>{formatAzn(last.value)}</output>
         <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
-          <path className="capital-area" d={\`\${line("value")} L600,240 L0,240 Z\`} />
+          <path className="capital-area" d={`${line("value")} L600,240 L0,240 Z`} />
           <path className="capital-invested" d={line("invested")} />
           <path className="capital-line" d={line("value")} pathLength={1} />
         </svg>

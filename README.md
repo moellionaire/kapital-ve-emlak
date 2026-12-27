@@ -12,21 +12,13 @@ DİZAYN VƏ FUNKSİYA: müasir premium maliyyə/daşınmaz əmlak jurnalına bə
 
 DƏQİQLİK: cari faizlər, ipoteka limitləri, vergi normaları, qanunlar və lisenziyalar dəyişə bildiyi üçün təsdiqlənməmiş rəqəmləri qüvvədə olan fakt kimi göstərmə. Rəqəmləri “nümunə hesablaması” kimi işarələ və rəsmi mənbələrə yoxlama qeydi əlavə et. Uydurma bank təklifləri, şirkət adları, hüquqi maddələr və mənbələr yaratma. Bütün mətnlər aydın, dərin və praktik olsun. 36 aylıq yol xəritəsi və inkişaf planı qətiyyən olmasın. Hazır olduqda saytı preview və mümkün olduqda public publish üçün hazır vəziyyətə gətir.
 
-This project was built with [Lovable](https://lovable.dev).
+This project is maintained in GitHub and deployed on Cloudflare Pages.
 
-**Live app**: https://kapital-ve-emlak.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ef732bfd-cd2f-4882-b60a-96a7a39efde5).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+**Live app**: https://milyonchu.pages.dev
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Bun and Node.js. Cloudflare Pages deploys the `main` branch automatically.
 
 ```sh
 git clone <this-repository-url>

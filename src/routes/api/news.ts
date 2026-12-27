@@ -163,11 +163,14 @@ export const Route = createFileRoute("/api/news")({
         const target = language === "en" || language === "ru" ? language : "az";
         const url = new URL(request.url);
         const requestedLimit = Number(url.searchParams.get("limit")) || 40;
-        const limit = Math.max(1, Math.min(50, requestedLimit));
-        const page = articles.slice(0, Math.min(30, limit));
+        const limit = Math.max(1, Math.min(30, requestedLimit));
+        const page = articles.slice(0, limit);
         // Translate title and summary independently: a long combined string can
         // cause Google to drop separators or return only one translated segment.
-        const localized = await Promise.all(page.map(async (article) => {
+        const localized: Array<Article & { language: string; translationStatus: string }> = [];
+        for (let index = 0; index < page.length; index += 10) {
+          const batch = page.slice(index, index + 10);
+          localized.push(...await Promise.all(batch.map(async (article) => {
           const [title, summary] = await Promise.all([
             translateText(article.title, target),
             translateText(article.summary, target),
@@ -181,7 +184,8 @@ export const Route = createFileRoute("/api/news")({
             language: target,
             translationStatus: translated ? "translated" : "source-language-fallback",
           };
-        }));
+          })));
+        }
         const translationFallbacks = localized.filter((article) => article.translationStatus !== "translated").length;
         return Response.json({
           articles: localized,

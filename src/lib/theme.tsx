@@ -11,11 +11,26 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() =>
-    typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light",
-  );
+  // Keep the server and first client render identical; the head bootstrap sets the
+  // correct palette before paint, then this effect syncs the control after hydration.
+  const [theme, setTheme] = useState<Theme>("light");
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    const root = document.documentElement;
+    let initial: Theme = root.classList.contains("dark") ? "dark" : "light";
+    try {
+      const saved = window.localStorage.getItem("milyonchu-theme");
+      if (saved === "dark" || saved === "light") initial = saved;
+    } catch {
+      // The early document theme remains usable when storage is unavailable.
+    }
+    setTheme(initial);
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
     root.dataset["theme"] = theme;
@@ -25,7 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       // Theme still works for this session when storage is unavailable.
     }
-  }, [theme]);
+  }, [theme, hydrated]);
 
   const toggleTheme = useCallback(() => {
     setTheme((current) => current === "dark" ? "light" : "dark");

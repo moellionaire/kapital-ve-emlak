@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X, Sun, Moon, ChartNoAxesCombined, BriefcaseBusiness, Newspaper, Building2, DraftingCompass, UserRound, Calculator } from "lucide-react";
@@ -44,7 +45,7 @@ function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
   const nextLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
   return (
-    <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={nextLabel} title={nextLabel} aria-pressed={theme === "dark"}>
+    <button type="button" className="theme-toggle" onClick={() => (document.startViewTransition ? document.startViewTransition(() => flushSync(toggleTheme)) : toggleTheme())} aria-label={nextLabel} title={nextLabel} aria-pressed={theme === "dark"}>
       {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
       <span className="sr-only">{nextLabel}</span>
     </button>

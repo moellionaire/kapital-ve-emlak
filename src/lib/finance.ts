@@ -172,3 +172,16 @@ export function projectSummary(i: ProjectInput): ProjectResult {
     totalIn,
   };
 }
+
+
+/** Year-by-year capital with monthly compounding; contributions are added at month end. */
+export function growthSeries(start: number, monthly: number, ratePct: number, years: number) {
+  const r = ratePct / 1200;
+  let value = start;
+  const out = [{ year: 0, value: start, invested: start }];
+  for (let m = 1; m <= years * 12; m++) {
+    value = value * (1 + r) + monthly;
+    if (m % 12 === 0) out.push({ year: m / 12, value, invested: start + monthly * m });
+  }
+  return out;
+}

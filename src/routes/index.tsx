@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, DraftingCompass, Cpu, BriefcaseBusiness, UserRound, Calculator, BookOpen, Building2 } from "lucide-react";
+import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, Calculator, BookOpen } from "lucide-react";
 import hero from "@/assets/hero.jpg.asset.json";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
 import { CapitalOrb } from "@/components/site/CapitalOrb";
+import { Showcase3D } from "@/components/site/Showcase3D";
+import { CapitalInstrument } from "@/components/site/CapitalInstrument";
 
 const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İnvestisiya, maliyyə, texnologiya, biznes və daşınmaz əmlak haqqında müstəqil araşdırma və bilik platforması.";
@@ -17,7 +19,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const featureIcons = [ChartNoAxesCombined, Cpu, BriefcaseBusiness, Building2, DraftingCompass, UserRound];
 const features = [
   { eyebrow: "İNVESTİSİYA", title: "Kapitalı anla. Gələcəyi araşdır.", copy: "Səhm bazarları, şirkətlər, aktivlər, risk və uzunmüddətli investisiya strategiyaları haqqında.", cta: "İnvestisiyanı kəşf et", to: "/investisiya", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1500&q=85&auto=format&fit=crop", tone: "light" },
   { eyebrow: "TEXNOLOGİYA & XƏBƏRLƏR", title: "Dəyişən dünyanı vaxtında izlə.", copy: "Süni intellekt, yarımkeçiricilər, enerji, kosmos və qlobal bazarlardan seçilmiş yeniliklər.", cta: "Xəbərləri izlə", to: "/xeberler", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
@@ -56,30 +57,15 @@ function Index() {
       <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
     </section>
 
+    <CapitalInstrument />
+
     <section className="intro-strip">
       <p className="section-eyebrow">{copy.introEyebrow}</p>
       <h2>{t("introTitle")}</h2>
       <p>{t("introText")}</p>
     </section>
 
-    <section id="keshf-et" className="feature-stack">
-      {localizedFeatures.map((f, i) => {
-        const Icon = featureIcons[i]!;
-        return <article key={f.to} className={`feature-panel feature-${f.tone}`}>
-          <div className="feature-copy">
-            <span className="section-eyebrow">{f.eyebrow}</span>
-            <Icon className="feature-icon" strokeWidth={1.35}/>
-            <h2>{f.title}</h2>
-            <p>{f.copy}</p>
-            <Link to={f.to} className="text-link">{f.cta} <ArrowRight size={17}/></Link>
-          </div>
-          <Link to={f.to} className="feature-image" aria-label={f.cta}>
-            <img src={f.image} alt="" loading="lazy"/>
-            <span className="image-corner-label">MILYONCHU</span>
-          </Link>
-        </article>;
-      })}
-    </section>
+    <Showcase3D items={localizedFeatures} />
 
     <section className="quick-tools">
       <div><span className="section-eyebrow">{copy.toolsEyebrow}</span><h2>{copy.toolsTitle}</h2></div>

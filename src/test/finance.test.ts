@@ -74,3 +74,15 @@ describe("coverage verdict (1.2x cautious benchmark)", () => {
     expect(coverageVerdict(1.5).text).toContain("zəmanət deyil");
   });
 });
+
+import { growthSeries } from "@/lib/finance";
+describe("growthSeries", () => {
+  it("compounds monthly with end-of-month contributions", () => {
+    const last = growthSeries(5000, 200, 8, 10).at(-1)!;
+    expect(Math.round(last.value)).toBe(47687);
+    expect(last.invested).toBe(29000);
+  });
+  it("adds no gain at a zero rate", () => {
+    expect(growthSeries(1000, 100, 0, 2).at(-1)!.value).toBe(3400);
+  });
+});

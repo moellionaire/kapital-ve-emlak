@@ -252,7 +252,7 @@ function StudioPage() {
   const shellHeight = project.shell.type === "room" || project.shell.type === "commercial" ? project.shell.height : project.shell.type === "facade" ? project.shell.floors * project.shell.floorHeight : 0.2;
 
   return (
-    <div className="min-h-screen bg-[#111821] text-slate-100">
+    <div className="studio-shell min-h-screen bg-[#111821] text-slate-100">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#17212c] px-4 py-3">
         <div className="flex items-center gap-3">
           <Link to="/" className="grid size-9 place-items-center rounded-lg border border-white/10 text-slate-300 hover:bg-white/10" aria-label="Sayta qayıt"><ArrowLeft size={18}/></Link>

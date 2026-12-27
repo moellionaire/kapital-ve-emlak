@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
 import { DISCLAIMER, REVIEWED, SOURCES } from "@/content/site";
 
-const TITLE = "Mənbələr və hüquqi qeyd | Kapital və Əmlak";
+const TITLE = "Mənbələr və hüquqi qeyd | MILYONCHU";
 const DESCRIPTION =
   "Faiz, ipoteka şərtləri, vergi və lisenziya tələblərini yoxlamaq üçün rəsmi mənbələr, məzmunun tarix qeydi və hüquqi qeyd.";
 
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/menbeler")({
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/menbeler" }],
   }),
   component: SourcesPage,
 });

@@ -12,7 +12,7 @@ const TITLE = "MILYONCHU — maliyyə, investisiya və biznes platforması";
 const DESCRIPTION = "İnvestisiya, maliyyə, texnologiya, biznes və daşınmaz əmlak haqqında müstəqil araşdırma və bilik platforması.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/" }], meta: [
     { title: TITLE }, { name: "description", content: DESCRIPTION },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESCRIPTION },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },

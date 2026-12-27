@@ -27,7 +27,7 @@ const features = [
   { eyebrow: "DAŞINMAZ ƏMLAK", title: "Əmlaka emosiyayla yox, analizlə bax.", copy: "Lokasiya, alış qiyməti, təmir, kirayə gəliri və investisiyanın real geri dönüşü.", cta: "Əmlakı araşdır", to: "/dasinmaz-emlak", image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1500&q=85&auto=format&fit=crop", tone: "dark" },
   { eyebrow: "MEMARLIQ & DİZAYN", title: "Məkanı yenilə. Dəyərini artır.", copy: "Memarlıq, interyer, 3D vizualizasiya və Buy / Renovate / Sell yanaşması.", cta: "Dizayn studiyasını kəşf et", to: "/memarliq", image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1500&q=85&auto=format&fit=crop", tone: "light" },
   { eyebrow: "ŞƏXSİ İNVESTOR", title: "Araşdırmanı açıq paylaş.", copy: "İzləmə siyahısı, şirkət təhlilləri və texnologiya trendləri üzrə şəxsi qeydlər.", cta: "Investor bölməsinə keç", to: "/investor", image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1500&q=85&auto=format&fit=crop", tone: "light" },
-];
+] satisfies Parameters<typeof Showcase3D>[0]["items"];
 
 const homeCopy = {
   heroCta: "Platformanı kəşf et", explore: "Son xəbərlərə bax", index: "İNVESTİSİYA / TEXNOLOGİYA / BİZNES",

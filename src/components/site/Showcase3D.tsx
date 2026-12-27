@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 
-type Item = { eyebrow: string; title: string; copy: string; cta: string; to: "/investisiya" | "/xeberler" | "/sirket" | "/dasinmaz-emlak" | "/memarliq" | "/investor"; image: string };
+type Item = { eyebrow: string; title: string; copy: string; cta: string; to: "/investisiya" | "/xeberler" | "/sirket" | "/dasinmaz-emlak" | "/memarliq" | "/investor"; image: string; tone?: "light" | "dark" };
 
 export function Showcase3D({ items }: { items: Item[] }) {
   const ref = useRef<HTMLElement>(null);

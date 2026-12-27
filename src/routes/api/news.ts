@@ -150,7 +150,7 @@ export const Route = createFileRoute("/api/news")({
       GET: async ({ request }) => {
         const results = await Promise.all(FEEDS.map(readFeed));
         const diagnostics = results.map((result, index) => ({
-          source: FEEDS[index].name,
+          source: FEEDS[index]?.name ?? "Unknown",
           status: result.status,
           articles: result.articles.length,
           ...(result.error ? { error: result.error } : {}),
@@ -158,12 +158,12 @@ export const Route = createFileRoute("/api/news")({
         const seen = new Set<string>();
         const articles = results.flatMap((result) => result.articles)
           .filter((article) => {
-            const key = article.url.split("?")[0].replace(/\/$/, "").toLowerCase();
+            const key = (article.url.split("?")[0] ?? article.url).replace(/\/$/, "").toLowerCase();
             if (seen.has(key)) return false;
             seen.add(key);
             return true;
           })
-          .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+          .sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
         const language = new URL(request.url).searchParams.get("lang") || "az";
         const target = language === "en" || language === "ru" ? language : "az";
         const url = new URL(request.url);

@@ -7,6 +7,7 @@ describe("mortgage section redirects", () => {
   });
 
   it("prefixes mortgage section anchors when redirecting to the property page", () => {
+    expect(mortgageSectionHash("faq")).toBe("faq");
     expect(mortgageSectionHash("kalkulyator")).toBe("ipoteka-kalkulyator");
     expect(mortgageSectionHash("#riskler")).toBe("ipoteka-riskler");
   });

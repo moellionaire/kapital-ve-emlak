@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "../components/site/SiteChrome";
 import appCss from "../styles.css?url";
 import { LanguageProvider } from "../lib/i18n";
+import { ThemeProvider } from "../lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -118,6 +119,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="az">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `try { const saved = localStorage.getItem("milyonchu-theme"); const theme = saved === "dark" || saved === "light" ? saved : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.classList.toggle("dark", theme === "dark"); document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; } catch {}` }} />
         <HeadContent />
       </head>
       <body>
@@ -177,6 +179,7 @@ function RootComponent() {
   }, [pathname]);
 
   return (
+    <ThemeProvider>
     <LanguageProvider>
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <div key={pathname} className="page-transition"><Outlet /></div> breaks all child routes. */}
@@ -189,5 +192,6 @@ function RootComponent() {
       </div>
     </QueryClientProvider>
     </LanguageProvider>
+    </ThemeProvider>
   );
 }

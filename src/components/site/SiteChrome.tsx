@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X, ChartNoAxesCombined, BriefcaseBusiness, Newspaper, Building2, DraftingCompass, UserRound, Calculator } from "lucide-react";
+import { Menu, X, Sun, Moon, ChartNoAxesCombined, BriefcaseBusiness, Newspaper, Building2, DraftingCompass, UserRound, Calculator } from "lucide-react";
 import { REVIEWED, SITE_NAME } from "@/content/site";
 import { useLanguage, type Language } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { SearchDialog } from "./SearchDialog";
 
 const PRIMARY_NAV = [
@@ -36,6 +37,17 @@ function LanguageSelect() {
         <option value="ru">RU</option>
       </select>
     </label>
+  );
+}
+
+function ThemeToggle() {
+  const { theme, toggleTheme } = useTheme();
+  const nextLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  return (
+    <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={nextLabel} title={nextLabel} aria-pressed={theme === "dark"}>
+      {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+      <span className="sr-only">{nextLabel}</span>
+    </button>
   );
 }
 
@@ -77,6 +89,7 @@ export function SiteHeader() {
         </nav>
         <div className="header-actions">
           <SearchDialog />
+          <ThemeToggle />
           <LanguageSelect />
           <button
             ref={menuButtonRef}

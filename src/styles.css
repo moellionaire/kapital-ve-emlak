@@ -1368,3 +1368,134 @@ main > main article p { color: var(--muted-foreground); }
   main > article { padding-inline: 18px; }
   .studio-shell { min-height: calc(100svh - 66px); }
 }
+
+
+/* Global light / dark theme: shared tokens and surfaces across every route. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(.16 .025 255);
+  --foreground: oklch(.94 .012 250);
+  --card: oklch(.205 .028 255);
+  --card-foreground: oklch(.94 .012 250);
+  --popover: oklch(.22 .03 255);
+  --popover-foreground: oklch(.94 .012 250);
+  --primary: oklch(.88 .025 245);
+  --primary-foreground: oklch(.19 .035 255);
+  --secondary: oklch(.26 .03 255);
+  --secondary-foreground: oklch(.92 .015 250);
+  --muted: oklch(.245 .027 255);
+  --muted-foreground: oklch(.70 .025 250);
+  --accent: oklch(.30 .045 135);
+  --accent-foreground: oklch(.94 .012 250);
+  --border: oklch(.36 .025 255);
+  --input: oklch(.34 .025 255);
+  --ring: oklch(.72 .09 135);
+  --olive: oklch(.76 .10 135);
+  --olive-foreground: oklch(.17 .03 255);
+  --olive-soft: oklch(.28 .045 135);
+  --olive-bright: oklch(.82 .10 135);
+  --navy-deep: oklch(.12 .025 255);
+  --warn: oklch(.78 .12 75);
+  --warn-soft: oklch(.27 .045 75);
+  --chart-1: oklch(.72 .12 245);
+  --chart-2: oklch(.76 .10 145);
+  --chart-3: oklch(.78 .12 75);
+  --chart-4: oklch(.72 .12 310);
+  --chart-5: oklch(.72 .14 25);
+  --sidebar: oklch(.19 .03 255);
+  --sidebar-foreground: oklch(.94 .012 250);
+  --sidebar-primary: oklch(.72 .12 245);
+  --sidebar-primary-foreground: oklch(.98 .005 250);
+  --sidebar-accent: oklch(.27 .035 255);
+  --sidebar-accent-foreground: oklch(.94 .012 250);
+  --sidebar-border: oklch(.34 .025 255);
+  --sidebar-ring: oklch(.65 .08 245);
+}
+html { transition: background-color .25s ease, color .25s ease; }
+body, .site-header, .site-footer, main, .calculator-surface, .topic-faq,
+.topic-source-note, .topic-chapters a, .topic-next > div a, .mobile-nav {
+  transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; flex: 0 0 36px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); color: var(--foreground);
+  cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.theme-toggle:hover { background: var(--olive-soft); border-color: var(--olive); transform: translateY(-1px); }
+.theme-toggle:focus-visible { outline: 3px solid color-mix(in oklab, var(--ring) 38%, transparent); outline-offset: 2px; }
+
+.dark body { background: var(--background); color: var(--foreground); }
+.dark .site-header {
+  background: oklch(.17 .028 255 / .88) !important;
+  border-color: oklch(.42 .025 255 / .55) !important;
+  color: var(--foreground) !important;
+}
+.dark .brand-mark, .dark .header-actions button { color: var(--foreground); }
+.dark .desktop-nav a { color: oklch(.78 .02 250); }
+.dark .desktop-nav a:hover, .dark .desktop-nav .nav-active { color: var(--foreground); background: var(--olive-soft); }
+.dark .language-select select { background: var(--card); color: var(--foreground); border-color: var(--border); }
+.dark .mobile-nav { background: oklch(.19 .03 255 / .98); border-color: var(--border); }
+.dark .mobile-nav a { color: var(--foreground); border-color: var(--border); }
+.dark .site-footer { background: oklch(.12 .025 255); color: var(--foreground); }
+.dark .footer-main a:not(.brand-mark) { color: oklch(.82 .02 250); }
+.dark .footer-main > div:first-child p, .dark .footer-legal, .dark .footer-legal p { color: var(--muted-foreground); }
+.dark .footer-label { color: var(--olive-bright); }
+
+.dark .home-showcase, .dark .intro-strip, .dark .quick-tools { background: var(--background) !important; color: var(--foreground); }
+.dark .intro-strip > p:last-child, .dark .quick-tools p { color: var(--muted-foreground); }
+.dark .feature-light { background: var(--card) !important; color: var(--foreground); }
+.dark .feature-light .feature-copy p { color: var(--muted-foreground); }
+.dark .feature-dark { background: oklch(.12 .025 255) !important; }
+.dark .calculator-stage { background: var(--background) !important; }
+.dark .calculator-surface { background: var(--card) !important; color: var(--foreground); border-color: var(--border); }
+.dark .tool-links { border-color: var(--border); }
+.dark .tool-links a { background: var(--card); border-color: var(--border); color: var(--foreground); }
+.dark .tool-links a:hover { background: var(--olive-soft); }
+.dark .home-endnote { background: oklch(.11 .025 255); color: var(--muted-foreground); }
+
+.dark .topic-experience, .dark .topic-overview, .dark .topic-next { background: var(--background) !important; color: var(--foreground); }
+.dark .topic-overview > p, .dark .topic-section p, .dark .topic-section li,
+.dark .topic-article p, .dark .topic-article li { color: var(--muted-foreground) !important; }
+.dark .topic-chapters a, .dark .topic-next > div a, .dark .topic-faq,
+.dark .topic-source-note, .dark .topic-article aside, .dark .topic-article dl > div {
+  background: var(--card) !important; color: var(--foreground); border-color: var(--border) !important;
+}
+.dark .topic-chapters a:hover, .dark .topic-next > div a:hover { background: var(--olive-soft) !important; }
+.dark .topic-body { background: oklch(.185 .028 255) !important; }
+.dark .topic-section { border-color: var(--border); }
+.dark .topic-section-number { background: var(--card); border-color: var(--border); }
+.dark .topic-article tbody tr:nth-child(even) { background: oklch(.24 .03 255); }
+.dark .topic-source-note p { color: var(--muted-foreground); }
+
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) { background: var(--background) !important; color: var(--foreground) !important; }
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:nth-child(2),
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) > section:not(:first-child) { background-color: transparent !important; }
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="bg-white"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="bg-[#f"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="bg-[#e"] {
+  background-color: var(--card) !important; color: var(--foreground);
+}
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#101b2b]"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#242428]"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#222226]"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#26262a]"] { color: var(--foreground) !important; }
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#4e4e53]"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#6e6e73]"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="text-[#777]"] { color: var(--muted-foreground) !important; }
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="border-[#"],
+.dark main > div.min-h-screen:not(.home-showcase):not(.studio-shell) [class*="border-black/"] { border-color: var(--border) !important; }
+.dark main > article, .dark main > main, .dark main > main article { background: var(--background) !important; color: var(--foreground) !important; }
+.dark main > main article { background: var(--card) !important; border-color: var(--border); }
+.dark main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark main select, .dark main textarea,
+.dark main > div.min-h-screen input, .dark main > div.min-h-screen select, .dark main > div.min-h-screen textarea {
+  background: var(--card) !important; color: var(--foreground) !important; border-color: var(--border) !important;
+}
+.dark main input::placeholder, .dark main textarea::placeholder { color: var(--muted-foreground); }
+.dark .studio-shell { background: #101820 !important; color: #edf1f2 !important; }
+.dark .studio-shell > header { background: rgb(19 29 39 / .94) !important; }
+@media (prefers-reduced-motion: reduce) {
+  html, body, .site-header, .site-footer, main, .calculator-surface { transition: none !important; }
+}

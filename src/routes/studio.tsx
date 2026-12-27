@@ -45,7 +45,7 @@ const presets: { name: string; color: string; texture: Mat["texture"] }[] = [
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-export const Route = createFileRoute("/studio")({ component: StudioPage });
+export const Route = createFileRoute("/studio")({ head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }, { title: "3D Studio | MILYONCHU" }] }), component: StudioPage });
 
 function StudioPage() {
   const [project, setProject] = useState<Project>(() => createProject());

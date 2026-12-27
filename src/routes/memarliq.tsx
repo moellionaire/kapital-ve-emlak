@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
 
 export const Route = createFileRoute("/memarliq")({
- head:()=>({meta:[{title:"Memarlıq, dizayn və renovasiya | MILYONCHU"},{name:"description",content:"Memarlıq, interyer dizaynı, təmir, smeta və əmlak alıb yeniləyərək satmaq üçün layihə platforması."}]}),
+ head: () => ({ meta: [{ title: "Memarlıq, dizayn və renovasiya | MILYONCHU" }, { name: "description", content: "Memarlıq, interyer dizaynı, təmir, smeta və əmlak alıb yeniləyərək satmaq üçün layihə platforması." }], links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/memarliq" }] }),
  component: PropertyStudio,
 });
 

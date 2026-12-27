@@ -8,7 +8,7 @@ import { useLanguage, type Language } from "@/lib/i18n";
 import { formatAzn, formatPct } from "@/lib/format";
 
 export const Route = createFileRoute("/kalkulyatorlar")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/kalkulyatorlar" }], meta: [
     { title: "Maliyyə və investisiya kalkulyatorları | MILYONCHU" },
     { name: "description", content: "İnvestorlar, mühasiblər, sahibkarlar və daşınmaz əmlak üçün pulsuz maliyyə kalkulyatorları." },
   ] }),

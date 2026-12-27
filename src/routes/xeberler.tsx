@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/i18n";
 const categories = [{icon:Landmark,name:{az:"Maliyyə və bazarlar",en:"Finance & markets",ru:"Финансы и рынки"}},{icon:Cpu,name:{az:"Süni intellekt və çiplər",en:"AI & semiconductors",ru:"ИИ и микросхемы"}},{icon:Zap,name:{az:"Enerji və məlumat mərkəzləri",en:"Energy & data centers",ru:"Энергетика и дата-центры"}},{icon:Shield,name:{az:"Kibertəhlükəsizlik",en:"Cybersecurity",ru:"Кибербезопасность"}},{icon:Atom,name:{az:"Elmi kəşflər",en:"Scientific discoveries",ru:"Научные открытия"}},{icon:Building2,name:{az:"Daşınmaz əmlak və memarlıq",en:"Real estate & architecture",ru:"Недвижимость и архитектура"}},{icon:RadioTower,name:{az:"Kosmos və telekommunikasiya",en:"Space & telecom",ru:"Космос и телекоммуникации"}}];
 
 export const Route = createFileRoute("/xeberler")({
- head:()=>({meta:[{title:"News & technology | MILYONCHU"},{name:"description",content:"Live financial headlines, company news, artificial intelligence, real estate and technology updates for curious investors."}]}),
+ head: () => ({ meta: [{ title: "Xəbərlər və texnologiya | MILYONCHU" }, { name: "description", content: "Maliyyə bazarları, şirkətlər, süni intellekt, daşınmaz əmlak və texnologiya üzrə seçilmiş xəbərlər." }], links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/xeberler" }] }),
  component: NewsPage,
 });
 

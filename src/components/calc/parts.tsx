@@ -15,7 +15,9 @@ export function NumberField({
   onChange,
   suffix,
   hint,
+  min,
   max,
+  allowNegative = false,
 }: {
   id: string;
   label: string;
@@ -23,7 +25,9 @@ export function NumberField({
   onChange: (value: number) => void;
   suffix?: string;
   hint?: string;
+  min?: number;
   max?: number;
+  allowNegative?: boolean;
 }) {
   const [text, setText] = useState(() => toText(value));
   const focused = useRef(false);

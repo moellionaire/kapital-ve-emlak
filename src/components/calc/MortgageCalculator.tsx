@@ -61,7 +61,7 @@ export function MortgageCalculator() {
           />
           <FieldGrid>
             <NumberField id="m-rate" label={labels.rate} value={rate} onChange={setRate} suffix="%" max={100} />
-            <NumberField id="m-years" label={labels.years} value={years} onChange={setYears} suffix="il" max={40} />
+            <NumberField id="m-years" label={labels.years} value={years} onChange={setYears} suffix="il" min={1} max={40} />
           </FieldGrid>
           <Slider
             aria-label="Müddət (il)"

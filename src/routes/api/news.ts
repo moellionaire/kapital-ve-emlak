@@ -32,10 +32,16 @@ const FEEDS: Feed[] = [
   { name: "MIT Technology Review", category: "Elm və kosmos", url: "https://www.technologyreview.com/feed/" },
 ];
 
+function safeCodePoint(value: number): string {
+  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
+    ? String.fromCodePoint(value)
+    : "�";
+}
+
 function cleanXml(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => safeCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi, (_, n) => safeCodePoint(parseInt(n, 16))).replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ").trim();
 }
 function readTag(xml: string, name: string) {
@@ -82,7 +88,7 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
         url,
         source: feed.name,
         category: feed.category,
-        publishedAt: Number.isNaN(parsedDate) ? new Date().toISOString() : new Date(parsedDate).toISOString(),
+        publishedAt: Number.isNaN(parsedDate) ? "" : new Date(parsedDate).toISOString(),
         ...(image ? { image } : {}),
         author: feed.name,
       }];
@@ -98,8 +104,8 @@ function decodeEntities(value: string) {
   return value
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+    .replace(/&#(\d+);/g, (_, n) => safeCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => safeCodePoint(parseInt(n, 16)));
 }
 async function translateText(value: string, target: string): Promise<{ text: string; translated: boolean }> {
   if (!value.trim()) return { text: value, translated: true };

@@ -40,7 +40,7 @@ const featuredCompanies = [
 const groups = [...new Set(holdings.map((h) => h.group))];
 
 export const Route = createFileRoute("/investor")({
-  head: () => ({ meta: [{ title: "İnvestor | MILYONCHU" }, { name: "description", content: "Şəxsi investisiya portfeli, texnologiya bazarı, aktiv sinifləri və investorlar üçün analitika." }] }),
+  head: () => ({ meta: [{ title: "İnvestor izləmə siyahısı | MILYONCHU" }, { name: "description", content: "İnvestisiya izləmə siyahısı, texnologiya şirkətləri, bazar məlumatları və investor araşdırmaları." }], links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/investor" }] }),
   component: InvestorPage,
 });
 

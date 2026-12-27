@@ -16,7 +16,7 @@ No KV namespace, editor token, paid AI API, or separate scheduled Worker is requ
 
 Cloudflare Pages must be connected to this GitHub repository and deploy the `main` branch. Keep the repository's `functions/` directory in the Pages project so `functions/api/news.ts` is deployed as `/api/news`.
 
-The build output directory is `.output/public`. The project name should remain `milyonchu` for `milyonchu.pages.dev`.
+The build output directory is `dist`, matching the Cloudflare Pages project configuration. The project name should remain `milyonchu` for `milyonchu.pages.dev`.
 
 ## Health check
 

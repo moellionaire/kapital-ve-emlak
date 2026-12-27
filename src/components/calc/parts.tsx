@@ -15,7 +15,9 @@ export function NumberField({
   onChange,
   suffix,
   hint,
+  min,
   max,
+  allowNegative = false,
 }: {
   id: string;
   label: string;
@@ -23,7 +25,9 @@ export function NumberField({
   onChange: (value: number) => void;
   suffix?: string;
   hint?: string;
+  min?: number;
   max?: number;
+  allowNegative?: boolean;
 }) {
   const [text, setText] = useState(() => toText(value));
   const focused = useRef(false);
@@ -53,10 +57,15 @@ export function NumberField({
             setText(toText(value));
           }}
           onChange={(e) => {
-            const raw = e.target.value.replace(/[^\d.,]/g, "");
+            const cleaned = e.target.value.replace(/[^\d.,-]/g, "");
+            const raw = allowNegative
+              ? cleaned.replace(/(?!^)-/g, "")
+              : cleaned.replace(/-/g, "");
             setText(raw);
-            const parsed = Number(raw.replace(/\s/g, "").replace(",", "."));
-            let next = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+            const normalized = raw.replace(/\s/g, "").replace(",", ".");
+            const parsed = normalized === "" || normalized === "-" ? 0 : Number(normalized);
+            const lower = min ?? (allowNegative ? -Number.MAX_SAFE_INTEGER : 0);
+            let next = Number.isFinite(parsed) ? Math.max(lower, parsed) : lower;
             if (max !== undefined) next = Math.min(max, next);
             onChange(next);
           }}

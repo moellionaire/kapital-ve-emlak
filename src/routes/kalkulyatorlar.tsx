@@ -8,19 +8,22 @@ import { useLanguage, type Language } from "@/lib/i18n";
 import { formatAzn, formatPct } from "@/lib/format";
 
 export const Route = createFileRoute("/kalkulyatorlar")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://milyonchu.pages.dev/kalkulyatorlar" }], meta: [
     { title: "Maliyyə və investisiya kalkulyatorları | MILYONCHU" },
     { name: "description", content: "İnvestorlar, mühasiblər, sahibkarlar və daşınmaz əmlak üçün pulsuz maliyyə kalkulyatorları." },
   ] }),
   component: CalculatorHub,
 });
 
+type NameKey = "breakEven" | "cashflow" | "cogs" | "compound" | "dca" | "depreciation" | "margin" | "ratios" | "roi" | "working" | "project" | "wacc" | "capm" | "dcf" | "dividend" | "bond" | "inflation" | "tax" | "eoq" | "budget" | "mortgage" | "rental" | "loan";
+type LabelKey = "annualDep" | "annualized" | "asset" | "avg" | "book" | "breakevenSales" | "breakevenUnits" | "capex" | "cash" | "closing" | "cogs" | "contributions" | "cost" | "currentAssets" | "currentLiabilities" | "currentRatio" | "de" | "ending" | "equity" | "fcf" | "final" | "fixed" | "gain" | "holding" | "initial" | "inventory" | "life" | "margin" | "markup" | "monthly" | "netIncome" | "netMargin" | "opening" | "operating" | "payables" | "price" | "price2" | "principal" | "profit" | "purchases" | "quickRatio" | "rate" | "receivables" | "residual" | "revenue" | "roe" | "selling" | "targetProfit" | "totalDebt" | "unitPrice" | "units" | "units2" | "variable" | "workingCapital" | "years";
+type HelpKey = "breakEven" | "cashflow" | "cogs" | "compound" | "dca" | "depreciation" | "margin" | "ratios" | "roi" | "working";
 type Copy = {
   eyebrow: string; title: string; intro: string; note: string;
   groups: { id: string; title: string; desc: string }[];
-  names: Record<string,string>;
-  labels: Record<string,string>;
-  help: Record<string,string>;
+  names: Record<NameKey, string> & Record<string, string>;
+  labels: Record<LabelKey, string> & Record<string, string>;
+  help: Record<HelpKey, string> & Record<string, string>;
 };
 const translations: Record<Language, Copy> = {
   az: {
@@ -64,7 +67,7 @@ function Card({title,desc,children,formula}:{title:string;desc:string;children:R
 function Field({label,value,onChange,suffix="₼",step="any"}:{label:string;value:number;onChange:(v:number)=>void;suffix?:string;step?:string}){
   return <label className="block min-w-0 text-sm"><span className="font-medium text-foreground">{label}</span><span className="mt-1 flex items-center rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring"><input type="number" inputMode="decimal" min="0" step={step} value={Number.isFinite(value)?value:0} onChange={e=>onChange(Math.max(0,Number(e.target.value)||0))} className="h-10 min-w-0 w-full bg-transparent px-3 text-base tabular-nums outline-none"/><span className="px-3 text-xs text-muted-foreground">{suffix}</span></span></label>;
 }
-function Result({label,value,sub}:{label:string;value:string;sub?:string}){
+function Result({label,value,sub}:{label:string;value:string;sub?:string | undefined}){
   return <div className="rounded-lg bg-primary px-4 py-3 text-primary-foreground"><div className="text-xs uppercase tracking-wide text-primary-foreground/70">{label}</div><div className="mt-1 text-2xl font-semibold tabular-nums text-olive-bright">{value}</div>{sub&&<div className="mt-1 text-xs text-primary-foreground/75">{sub}</div>}</div>;
 }
 function Compound({c}:{c:Copy}){const [p,S]=useState(5000),[r,R]=useState(8),[y,Y]=useState(10),[m,M]=useState(200);const total=useMemo(()=>{let v=p;for(let i=0;i<y*12;i++)v=v*(1+r/1200)+m;return v},[p,r,y,m]);const contrib=p+m*y*12;return <Card title={c.names.compound} desc={c.help.compound} formula="FV = P(1+i)^n + PMT × (((1+i)^n−1)/i)"><Field label={c.labels.principal} value={p} onChange={S}/><Field label={c.labels.rate} value={r} onChange={R} suffix="%"/><Field label={c.labels.years} value={y} onChange={Y} suffix="il" step="1"/><Field label={c.labels.monthly} value={m} onChange={M}/><Result label={c.labels.final} value={money(total)} sub={c.labels.contributions+": "+money(contrib)+" · "+c.labels.gain+": "+money(total-contrib)}/></Card>}

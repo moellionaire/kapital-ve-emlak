@@ -37,8 +37,8 @@ export function ProjectCalculator() {
         <>
           <FieldGrid>
             <NumberField id="p-initial" label="İlkin investisiya" value={initial} onChange={setInitial} suffix="₼" hint="Alış, rəsmiləşdirmə, təmir daxil." />
-            <NumberField id="p-flow" label="İllik xalis pul axını" value={flow} onChange={setFlow} suffix="₼" hint="Bütün xərclərdən sonra." />
-            <NumberField id="p-years" label="Saxlama müddəti" value={years} onChange={setYears} suffix="il" max={40} />
+            <NumberField id="p-flow" label="İllik xalis pul axını" value={flow} onChange={setFlow} suffix="₼" allowNegative hint="Bütün xərclərdən sonra." />
+            <NumberField id="p-years" label="Saxlama müddəti" value={years} onChange={setYears} suffix="il" min={1} max={40} />
             <NumberField id="p-exit" label="Çıxış (satış) dəyəri" value={exit} onChange={setExit} suffix="₼" hint="Satış xərcləri çıxılmaqla." />
           </FieldGrid>
           <NumberField id="p-discount" label="Diskont dərəcəsi" value={discount} onChange={setDiscount} suffix="%" max={100} hint="Oxşar riskli alternativdən gözlədiyiniz illik gəlir." />

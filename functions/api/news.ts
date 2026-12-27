@@ -16,13 +16,19 @@ const FEEDS: Feed[] = [
   { name: "MIT Technology Review", category: "Elm və kosmos", url: "https://www.technologyreview.com/feed/" },
 ];
 
+function safeCodePoint(value: number): string {
+  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
+    ? String.fromCodePoint(value)
+    : "�";
+}
+
 function decode(value: string): string {
   return value
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n) => safeCodePoint(Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (_, n) => safeCodePoint(parseInt(n, 16)))
     .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 function tag(xml: string, name: string): string {
@@ -48,20 +54,21 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
     });
     if (!response.ok) return { articles: [], status: "http-error", error: `HTTP ${response.status}` };
     const xml = await response.text();
-    const items = xml.match(/<(item|entry)(?:\\s[^>]*)?>[\\s\\S]*?<\\/\\1>/gi) ?? [];
+    if (xml.length > 1_500_000) return { articles: [], status: "feed-too-large", error: "Feed exceeded 1.5 MB." };
+    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
     const articles = items.slice(0, 15).flatMap((item, index): Article[] => {
       const title = tag(item, "title");
       const url = getUrl(item);
-      if (!title || !/^https?:\\/\\//i.test(url)) return [];
+      if (!title || !/^https?:\/\//i.test(url)) return [];
       const summary = tag(item, "description") || tag(item, "summary") || tag(item, "content:encoded");
       const date = tag(item, "pubDate") || tag(item, "published") || tag(item, "updated");
       const parsed = Date.parse(date);
-      const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*url=["']([^"']+)["']/i)?.[1];
+      const image = item.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*url=["']([^"']+)["']/i)?.[1];
       return [{
         id: slug(title) + "-" + index + "-" + slug(feed.name),
-        title: title.replace(/\\s+-\\s+[^-]+$/, "").slice(0, 180),
+        title: title.replace(/\s+-\s+[^-]+$/, "").slice(0, 180),
         summary: summary.slice(0, 400), url, source: feed.name, category: feed.category,
-        publishedAt: Number.isNaN(parsed) ? new Date().toISOString() : new Date(parsed).toISOString(),
+        publishedAt: Number.isNaN(parsed) ? "" : new Date(parsed).toISOString(),
         ...(image ? { image } : {}), author: feed.name,
       }];
     });
@@ -115,14 +122,17 @@ export const onRequestGet = async ({ request }: { request: Request }) => {
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  }).sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
   const params = new URL(request.url).searchParams;
   const requestedLanguage = params.get("lang") || "az";
   const target = requestedLanguage === "en" || requestedLanguage === "ru" ? requestedLanguage : "az";
-  const limit = Math.max(1, Math.min(50, Number(params.get("limit")) || 40));
+  const limit = Math.max(1, Math.min(30, Number(params.get("limit")) || 30));
   // Translate only the visible page, keeping original publisher URLs and attribution intact.
   const page = articles.slice(0, limit);
-  const localized = await Promise.all(page.map(async (article) => {
+  const localized: Array<Article & { language: string; translationStatus: string }> = [];
+  for (let index = 0; index < page.length; index += 10) {
+    const batch = page.slice(index, index + 10);
+    localized.push(...await Promise.all(batch.map(async (article) => {
     const [title, summary] = await Promise.all([
       translateText(article.title, target),
       translateText(article.summary, target),
@@ -136,7 +146,8 @@ export const onRequestGet = async ({ request }: { request: Request }) => {
       language: target,
       translationStatus: translated ? "translated" : "source-language-fallback",
     };
-  }));
+    })));
+  }
   const translationFallbacks = localized.filter((article) => article.translationStatus !== "translated").length;
   return Response.json({
     articles: localized, publishingEnabled: false,

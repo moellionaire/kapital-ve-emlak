@@ -1652,3 +1652,35 @@ main .home-showcase>section:not(.show):not(.home-hero){animation:none;transform:
  .site-header .mobile-nav a{display:flex;align-items:center;gap:14px;color:var(--edition-ink);padding:13px;font-size:16px}
  .site-header .mobile-nav a:hover,.site-header .mobile-nav .nav-active{color:var(--edition-signal)}
 }
+/* Liquid glass and scroll-linked perspective */
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+:root{--lens:#15182b99;--edge-light:#ffffff47;--specular:#ffffff25}
+:is(.header,.site-header,.picker,.project,.lang,.atlas-places,.hero-actions .pill-glass,.hero-actions .text-link,#look,.swatches,.drink-body,.sheet,.drawerPanel,.checkoutPanel,.dialogInfo,.mobile-nav,.filter.active,.open.btn,.theme-toggle,.language-select select,.course,.project .open,.hero .btn.secondary,.drink-tag,.world-card,.tool-links a){
+ background:radial-gradient(ellipse at var(--shine-x,16%) var(--shine-y,0%),var(--specular),transparent 54%),linear-gradient(126deg,#ffffff14,transparent 52%,#ffffff0b),var(--lens)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);
+ border:1px solid var(--edge-light);border-radius:25px;box-shadow:inset 0 1px 1px #fffa,inset 1px 0 1px #ffffff42,inset -1px -2px 3px #ffffff19,0 12px 34px -16px #05091d55
+}
+:is(.lang,.hero-actions .pill-button,.hero-actions .text-link,.hero .btn,.atlas-places,.swatches,.theme-toggle,.language-select select,.project .open){border-radius:50px}
+:is(.header,.site-header){width:min(96%,1450px);margin:10px auto;top:9px;z-index:15}
+:is(.header,.site-header) button,.hero .btn,.hero-actions a,.open,.spin{transition:scale .3s cubic-bezier(.22,.85,.3,1.4),background-color .25s}
+:is(.header,.site-header) button:active,.hero .btn:active,.hero-actions a:active,.open:active,.spin:active{scale:.95}
+.kinetic{position:relative;transform:perspective(1100px) translate3d(0,calc(var(--travel,0)*15px),0) rotateX(calc(var(--pitch,0deg) + var(--travel,0)*-5deg)) rotateY(var(--yaw,0deg))!important;transition:transform .62s cubic-bezier(.18,.76,.24,1),box-shadow .35s,border-color .35s!important}
+.kinetic:is(.productImage,.heroVisual,.detailShot,.drink,.atlas-map,.scene,.project,.course,.world-card):after{content:"";position:absolute;display:block;inset:0;pointer-events:none;z-index:2;border-radius:inherit;background:radial-gradient(ellipse at var(--shine-x,20%) var(--shine-y,0%),#ffffff24,transparent 48%);mix-blend-mode:screen}
+.kinetic:is(.project,.course){animation:none}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  :is(.section-head,.sectionHead,.heading,.introgrid,.intro-strip h2,.step,.principle,.manifestoCopy,.weekly-copy,.quick-tools h2,.final h2){animation:glass-arrival linear both;animation-timeline:view();animation-range:entry 0% entry 88%}
+  @keyframes glass-arrival{from{opacity:.48;translate:0 32px;scale:.965}to{opacity:1;translate:0;scale:1}}
+ }
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.kinetic{transform:none!important;transition:none!important}.kinetic:after{display:none!important}}
+
+:root{--lens:#fcfaf1b8;--edge-light:#fff9;--specular:#ffffff90}.dark{--lens:#182839ba;--edge-light:#ffffff38;--specular:#ffffff25}
+html .site-header,html.dark .site-header{width:96%;max-width:1480px;top:8px;border:1px solid var(--edge-light);border-radius:28px;margin:10px auto;background:linear-gradient(130deg,#ffffff29,transparent),var(--lens)!important;box-shadow:inset 0 2px 2px #fffb,0 9px 32px -16px #14263b55}
+.site-header-inner{padding-inline:2vw}.atlas-places{width:fit-content;padding:4px 16px;max-width:100%;gap:0}.atlas-places button{border:0;border-radius:50px;padding-inline:12px}.atlas-places button[aria-pressed=true]{background:#e46c291c}
+.home-hero{background:radial-gradient(ellipse at 72% 35%,#9ab1be26,transparent 58%),var(--edition)}
+.home-hero .hero-actions .pill-button,.site-header .theme-toggle,.site-header .language-select select{border-radius:50px}
+.quick-tools .tool-links a{border-radius:22px;padding-inline:18px;margin-bottom:10px}
+.topic-editions .show-device img{border-radius:20px}
+.capital .capital-result{padding:24px;border-radius:28px;border:1px solid #fff3;background:linear-gradient(125deg,#ffffff16,#ffffff04);box-shadow:inset 0 1px 1px #fff5,0 16px 40px #06162233}
+@media(max-width:650px){.site-header-inner{padding-inline:3vw}.atlas-places{padding:3px 6px}.atlas-places button{padding-inline:6px}.capital .capital-result{padding:17px}.capital-result output{font-size:clamp(31px,9vw,45px)}}

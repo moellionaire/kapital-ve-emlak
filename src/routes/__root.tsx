@@ -131,6 +131,13 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    if (document.getElementById("liquid-motion")) return
+    const script = document.createElement("script")
+    script.id = "liquid-motion"
+    script.src = "/liquid-motion.js"
+    document.body.appendChild(script)
+  }, [])
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {

@@ -117,7 +117,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="az">
+    <html lang="az" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try { const saved = localStorage.getItem("milyonchu-theme"); const theme = saved === "dark" || saved === "light" ? saved : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); document.documentElement.classList.toggle("dark", theme === "dark"); document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; } catch {}` }} />
         <HeadContent />
@@ -134,6 +134,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
+    // The front page owns its motion and immediately exposes every section.
+    if (pathname === "/") return;
     const main = document.querySelector<HTMLElement>("main");
     if (!main) return;
 

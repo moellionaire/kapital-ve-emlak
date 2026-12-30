@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
 import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, Calculator, BookOpen } from "lucide-react";
-import hero from "@/assets/hero.jpg.asset.json";
+import { atlasLabels } from "@/content/atlas";
 import { useLanguage } from "@/lib/i18n";
 import { useLocalizedContent } from "@/lib/useLocalizedContent";
-const CapitalOrb = lazy(() => import("@/components/site/CapitalOrb").then((module) => ({ default: module.CapitalOrb })));
+import { CapitalOrb } from "@/components/site/CapitalOrb";
 import { Showcase3D } from "@/components/site/Showcase3D";
 import { CapitalInstrument } from "@/components/site/CapitalInstrument";
 
@@ -38,29 +37,28 @@ const homeCopy = {
   endnote: "QƏRARLARINIZ ÜÇÜN AÇIQ MƏLUMAT."
 };
 function Index() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const labels = atlasLabels[language];
+  const [first, ...ending] = t("homeTitle").split(". ");
   const copy = useLocalizedContent(homeCopy);
   const localizedFeatures = useLocalizedContent(features);
   return <div className="home-showcase">
     <section className="home-hero">
-      <img src={hero.url} alt="Bakı sahilində müasir şəhər mənzərəsi" fetchPriority="high" />
-      <div className="home-hero-shade" />
       <div className="home-hero-content">
-        <span className="hero-eyebrow">MILYONCHU / AZƏRBAYCAN</span>
-        <h1>{t("homeTitle")}</h1>
+        <span className="hero-eyebrow"><ChartNoAxesCombined size={17} strokeWidth={2} aria-hidden="true" />{labels.label} <span>/</span> {labels.country}</span>
+        <h1>{first}. <em>{ending.join(". ")}</em></h1>
         <p>{t("homeSubtitle")}</p>
         <div className="hero-actions">
-          <a href="#keshf-et" className="pill-button pill-primary">{copy.heroCta} <ArrowRight size={17}/></a>
-          <Link to="/xeberler" className="pill-button pill-glass">{copy.explore}</Link>
+          <a href="#keshf-et" className="pill-button pill-primary">{labels.browse} <ArrowRight size={17}/></a>
+          <Link to="/xeberler" className="pill-button pill-glass">{labels.news}</Link>
         </div>
       </div>
-      <div className="home-hero-visual"><Suspense fallback={<div className="capital-orb capital-orb-fallback" aria-hidden="true" />}><CapitalOrb /></Suspense></div>
-      <span className="hero-index"><ChartNoAxesCombined size={14} strokeWidth={1.7} aria-hidden="true"/>&nbsp;&nbsp; {copy.index}</span>
+      <CapitalOrb />
     </section>
 
     <CapitalInstrument />
 
-    <section className="intro-strip">
+    <section className="intro-strip" id="keshf-et">
       <p className="section-eyebrow">{copy.introEyebrow}</p>
       <h2>{t("introTitle")}</h2>
       <p>{t("introText")}</p>

@@ -1,51 +1,20 @@
-import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import type { PointerEvent } from "react";
+import { useLanguage } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 
 type Item = { eyebrow: string; title: string; copy: string; cta: string; to: "/investisiya" | "/xeberler" | "/sirket" | "/dasinmaz-emlak" | "/memarliq" | "/investor"; image: string; tone?: "light" | "dark" };
 
 export function Showcase3D({ items }: { items: Item[] }) {
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    el.classList.add("is-3d");
-    const slides = Array.from(el.querySelectorAll<HTMLElement>(".show-slide"));
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const box = el.getBoundingClientRect();
-      const span = box.height - window.innerHeight;
-      const progress = span > 0 ? Math.min(1, Math.max(0, -box.top / span)) : 0;
-      const p = progress * Math.max(0, slides.length - 1);
-      slides.forEach((slide, i) => {
-        const d = i - p;
-        slide.style.setProperty("--d", String(d));
-        slide.style.setProperty("--a", String(Math.min(1, Math.abs(d))));
-        slide.inert = Math.abs(d) > 0.5;
-      });
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      el.classList.remove("is-3d");
-      slides.forEach((s) => (s.inert = false));
-    };
-  }, [items.length]);
-
+  const { t } = useLanguage();
   const tilt = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const b = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--mx", String((e.clientX - b.left) / b.width - 0.5));
     e.currentTarget.style.setProperty("--my", String((e.clientY - b.top) / b.height - 0.5));
   };
 
   return (
-    <section id="keshf-et" ref={ref} className="show" aria-label="MILYONCHU əsas bölmələri" style={{ "--n": items.length } as CSSProperties}>
+    <section className="show topic-editions" aria-label={t("explore")}>
       <div className="show-stage">
         {items.map((f) => (
           <article key={f.to} className="show-slide">
@@ -59,6 +28,7 @@ export function Showcase3D({ items }: { items: Item[] }) {
               to={f.to}
               className="show-device"
               aria-label={f.cta}
+              tabIndex={-1}
               onPointerMove={tilt}
               onPointerLeave={(e) => {
                 e.currentTarget.style.setProperty("--mx", "0");

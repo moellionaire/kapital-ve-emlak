@@ -7,6 +7,11 @@ describe("content search", () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(hits[0]?.path).toBe("/ipoteka");
   });
+  it("supports English and Russian search synonyms", () => {
+    for (const query of ["annuity", "down payment", "company", "license", "аннуитет", "первоначальный взнос", "доходность аренды", "компания", "лицензия"]) {
+      expect(search(query).length, query).toBeGreaterThan(0);
+    }
+  });
   it("returns nothing for an empty query", () => {
     expect(search(" ")).toEqual([]);
   });

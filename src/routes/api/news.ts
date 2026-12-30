@@ -1,3 +1,4 @@
+import { extractRssItems, safeCodePoint } from "@/lib/rss";
 import { createFileRoute } from "@tanstack/react-router";
 
 type Feed = { name: string; category: string; url: string };
@@ -31,12 +32,6 @@ const FEEDS: Feed[] = [
   { name: "NVIDIA Newsroom", category: "Texnologiya və çiplər", url: "https://nvidianews.nvidia.com/rss.xml" },
   { name: "MIT Technology Review", category: "Elm və kosmos", url: "https://www.technologyreview.com/feed/" },
 ];
-
-function safeCodePoint(value: number): string {
-  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
-    ? String.fromCodePoint(value)
-    : "�";
-}
 
 function cleanXml(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -72,7 +67,7 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
     let xml: string;
     try { xml = new TextDecoder(charset).decode(bytes); }
     catch { xml = new TextDecoder("utf-8").decode(bytes); }
-    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
+    const items = extractRssItems(xml);
     const articles = items.slice(0, 12).flatMap((item, index): Article[] => {
       const title = readTag(item, "title");
       const url = readLink(item);
@@ -168,11 +163,14 @@ export const Route = createFileRoute("/api/news")({
         const target = language === "en" || language === "ru" ? language : "az";
         const url = new URL(request.url);
         const requestedLimit = Number(url.searchParams.get("limit")) || 40;
-        const limit = Math.max(1, Math.min(50, requestedLimit));
-        const page = articles.slice(0, Math.min(30, limit));
+        const limit = Math.max(1, Math.min(30, requestedLimit));
+        const page = articles.slice(0, limit);
         // Translate title and summary independently: a long combined string can
         // cause Google to drop separators or return only one translated segment.
-        const localized = await Promise.all(page.map(async (article) => {
+        const localized: Array<Article & { language: string; translationStatus: string }> = [];
+        for (let index = 0; index < page.length; index += 10) {
+          const batch = page.slice(index, index + 10);
+          localized.push(...await Promise.all(batch.map(async (article) => {
           const [title, summary] = await Promise.all([
             translateText(article.title, target),
             translateText(article.summary, target),
@@ -186,7 +184,8 @@ export const Route = createFileRoute("/api/news")({
             language: target,
             translationStatus: translated ? "translated" : "source-language-fallback",
           };
-        }));
+          })));
+        }
         const translationFallbacks = localized.filter((article) => article.translationStatus !== "translated").length;
         return Response.json({
           articles: localized,

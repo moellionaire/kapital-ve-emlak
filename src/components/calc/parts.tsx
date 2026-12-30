@@ -67,6 +67,7 @@ export function NumberField({
             const lower = min ?? (allowNegative ? -Number.MAX_SAFE_INTEGER : 0);
             let next = Number.isFinite(parsed) ? Math.max(lower, parsed) : lower;
             if (max !== undefined) next = Math.min(max, next);
+            if (Number.isFinite(parsed) && next !== parsed) setText(toText(next));
             onChange(next);
           }}
         />

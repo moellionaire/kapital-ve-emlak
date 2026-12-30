@@ -1,3 +1,4 @@
+import { extractRssItems, safeCodePoint } from "../../src/lib/rss";
 type Feed = { name: string; category: string; url: string };
 type Article = {
   id: string; title: string; summary: string; url: string; source: string;
@@ -15,12 +16,6 @@ const FEEDS: Feed[] = [
   { name: "NVIDIA Newsroom", category: "Texnologiya və çiplər", url: "https://nvidianews.nvidia.com/rss.xml" },
   { name: "MIT Technology Review", category: "Elm və kosmos", url: "https://www.technologyreview.com/feed/" },
 ];
-
-function safeCodePoint(value: number): string {
-  return Number.isInteger(value) && value >= 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)
-    ? String.fromCodePoint(value)
-    : "�";
-}
 
 function decode(value: string): string {
   return value
@@ -55,7 +50,7 @@ async function readFeed(feed: Feed): Promise<{ articles: Article[]; status: stri
     if (!response.ok) return { articles: [], status: "http-error", error: `HTTP ${response.status}` };
     const xml = await response.text();
     if (xml.length > 1_500_000) return { articles: [], status: "feed-too-large", error: "Feed exceeded 1.5 MB." };
-    const items = xml.match(/<(?:item|entry)(?:\s[^>]*)?>[\s\S]*?<\/(?:item|entry)>/gi) ?? [];
+    const items = extractRssItems(xml);
     const articles = items.slice(0, 15).flatMap((item, index): Article[] => {
       const title = tag(item, "title");
       const url = getUrl(item);

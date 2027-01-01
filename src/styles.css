@@ -1684,3 +1684,29 @@ html .site-header,html.dark .site-header{width:96%;max-width:1480px;top:8px;bord
 .topic-editions .show-device img{border-radius:20px}
 .capital .capital-result{padding:24px;border-radius:28px;border:1px solid #fff3;background:linear-gradient(125deg,#ffffff16,#ffffff04);box-shadow:inset 0 1px 1px #fff5,0 16px 40px #06162233}
 @media(max-width:650px){.site-header-inner{padding-inline:3vw}.atlas-places{padding:3px 6px}.atlas-places button{padding-inline:6px}.capital .capital-result{padding:17px}.capital-result output{font-size:clamp(31px,9vw,45px)}}
+
+/* Optical glass v3 */
+:root{--glint:#7496ad30;--rim:inset 0 1px 1px #fffd,inset 1px 0 2px #ffffff57,inset -1px -2px 3px #ffffff24,0 12px 36px -17px #08091a66}
+html body header:is(.header,.site-header){
+ border-radius:36px;box-shadow:var(--rim);border-color:var(--edge-light);
+ background:linear-gradient(115deg,#ffffff21,transparent 31%,transparent 68%,#ffffff12),radial-gradient(ellipse at 24% 0%,var(--specular),transparent 64%),var(--lens)!important;
+ -webkit-backdrop-filter:saturate(185%) blur(26px);backdrop-filter:saturate(185%) blur(26px)}
+html body header nav a{transition:background-color .32s,color .32s,box-shadow .32s;border-radius:30px}
+header nav a:is(:hover,:focus-visible){background-color:var(--glint);box-shadow:inset 0 1px #ffffff70}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:scroll()) and (animation-range:entry 10% entry 90%){
+  html body header:is(.header,.site-header){animation:dock linear both;animation-timeline:scroll(root);animation-range:0px 190px}
+  @keyframes dock{to{scale:.965;translate:0 -4px;box-shadow:var(--rim),0 5px 21px -9px #0004}}
+  :is(.tool-links a,.capital-result,.capital-controls,.intro-strip p){animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+  @keyframes lift{from{opacity:.26;translate:0 40px;scale:.964}to{opacity:1;translate:0;scale:1}}
+  :is(.home-hero-content){animation:recede linear both;animation-timeline:view();animation-range:exit 0% exit 90%}
+  @keyframes recede{to{scale:.95;translate:0 5vh;opacity:.6}}
+ }
+}
+@media(prefers-reduced-motion:reduce){html body .kinetic.kinetic{transform:none!important}}
+
+html body #radar{background:linear-gradient(135deg,var(--glint),transparent 65%),var(--background)!important;color:var(--foreground)!important;border:1px solid var(--edge-light)!important;border-radius:32px!important;box-shadow:var(--rim)}
+.quick-tools .tool-links a{box-shadow:var(--rim);transition:translate .4s}
+.quick-tools .tool-links a:hover{translate:0 -3px}
+html .atlas-places{border-radius:40px;box-shadow:var(--rim)}

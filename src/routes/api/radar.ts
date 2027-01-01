@@ -10,7 +10,18 @@ function scan(html:string){
   return {date,rows};
 }
 async function onRequestGet(){try{
-  const r=await fetch("https://stockanalysis.com/markets/premarket/",{signal:AbortSignal.timeout(8000)});
+  try{
+ const res=await fetch("https://scanner.tradingview.com/america/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({columns:["name","premarket_change","premarket_close","premarket_volume","market_cap_basic","premarket_time"],sort:{sortBy:"premarket_change",sortOrder:"desc"},range:[0,300]}),signal:AbortSignal.timeout(4500)});
+ const feed=await res.json() as {data:{s:string,d:[string,number,number,number,number,number]}[]};
+ const all=feed.data.filter(x=>/^(NASDAQ|NYSE):/.test(x.s)&&x.d[5]>0);
+ const stamp=Math.max(...all.map(x=>x.d[5]));
+ if(stamp>0){
+ const date=new Date(stamp*1000).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/New_York'});
+ const rows=all.filter(x=>stamp-x.d[5]<43200).map(({d:[symbol,change,price,volume,cap]})=>({symbol,change,price:+Number(price).toFixed(4),volume,cap})).filter(x=>x.change>=10&&x.volume>=500000&&x.cap>0&&x.cap<300000000&&x.price>=.3&&x.price<=5).sort((a,b)=>b.volume-a.volume).slice(0,5);
+ return Response.json({date,rows,tv:true},{headers:{'cache-control':'public,max-age=90'}});
+ }
+ }catch{/* use secondary source */}
+ const r=await fetch("https://stockanalysis.com/markets/premarket/",{signal:AbortSignal.timeout(5500)});
   if(!r.ok) throw Error("Source unavailable");
   const result=scan(await r.text());
   return Response.json(result,{headers:{'cache-control':'public,max-age=60,s-maxage=180'}});

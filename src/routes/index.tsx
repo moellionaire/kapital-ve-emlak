@@ -1,3 +1,4 @@
+import {StockRadar} from '@/components/site/StockRadar';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ChartNoAxesCombined, Landmark, Percent, Calculator, BookOpen } from "lucide-react";
 import { atlasLabels } from "@/content/atlas";
@@ -56,6 +57,7 @@ function Index() {
       <CapitalOrb />
     </section>
 
+    <StockRadar />
     <CapitalInstrument />
 
     <section className="intro-strip" id="keshf-et">
